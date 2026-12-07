@@ -87,7 +87,7 @@ html,body{height:100%;background:#15110d;color:#f3e6cc;font-family:"PingFang TC"
       ・<b>合成</b>：把同流派、同階的兵家拖到一起 → 升一階（最高 5 階）<br>
       ・<b>拖曳</b>：也可以移動或互換位置<br>
       ・<b>修習武學</b>：三選一，強化某一流派（可重複升星）<br>
-      ・每擊倒一名敵人得 3 銅錢；第 5、10 波出現小頭目，擊倒可轉<b>頭目寶輪</b><br>
+      ・每擊倒一名敵人得 3 銅錢；第 5、10 波出現小頭目，擊倒得<b>賞金</b>（500、700，之後依比例遞增）並可轉<b>頭目寶輪</b><br>
       ・每守住一波得 <b>2 COIN</b>（永久保存），在抽獎閣抽<b>名俠卡牌</b>與<b>神兵裝備</b><br>
       ・名俠卡牌：抽到重複即升級，該名俠上場時攻擊提升（稱號變金色）<br>
       ・神兵裝備：兵刃、護甲、飾物各裝一件，重複抽到即升級
@@ -250,7 +250,7 @@ window.addEventListener('resize', resize);
 let S;
 function newGame(){
   S = {
-    gold:150+30*eqLv('t_purse'), wall:0, wallMax:0, wallBase:Math.round(1000*(1+0.08*eqLv('a_cloth')+0.15*eqLv('a_iron')+0.20*eqLv('a_gold'))), chapter:1, wave:0, waveMax:10, cleared:0, wheelQ:0, coinsRun:0,
+    gold:150+30*eqLv('t_purse'), wall:0, wallMax:0, wallBase:Math.round(1000*(1+0.08*eqLv('a_cloth')+0.15*eqLv('a_iron')+0.20*eqLv('a_gold'))), chapter:1, wave:0, waveMax:10, cleared:0, wheelQ:0, coinsRun:0, bossN:0,
     grid:Array(COLS*ROWS).fill(null), enemies:[], projs:[], fx:[], texts:[], clouds:[],
     arts:{}, recruits:0, learns:0, rerolls:0,
     spawnQueue:[], spawnT:0, waveGap:2, banner:null, paused:false, speed:1, over:false, kills:0,
@@ -295,8 +295,8 @@ const ETYPES = {
   grunt :{hp:40,  spd:22, r:13, ch:'賊', col:'#7a6a5a', gold:3,  hit:8},
   runner:{hp:28,  spd:44, r:11, ch:'快', col:'#6a7f8f', gold:3,  hit:6},
   shield:{hp:110, spd:15, r:16, ch:'盾', col:'#5d5a70', gold:3,  hit:12},
-  mini1 :{hp:500, spd:13, r:24, ch:'將', col:'#8a3b2f', gold:0, hit:15, elite:true, boss:true, label:'小頭目・將'},
-  mini2 :{hp:700, spd:12, r:27, ch:'魁', col:'#4a1b1b', gold:0, hit:20, elite:true, boss:true, label:'小頭目・魁'},
+  mini1 :{hp:800, spd:13, r:24, ch:'將', col:'#8a3b2f', gold:0, hit:15, elite:true, boss:true, label:'小頭目・將'},
+  mini2 :{hp:1400, spd:12, r:27, ch:'魁', col:'#4a1b1b', gold:0, hit:20, elite:true, boss:true, label:'小頭目・魁'},
 };
 function spawn(type){
   const t = ETYPES[type];
@@ -337,7 +337,13 @@ function damage(e, dmg, school, opt={}){
   if(school==='blade' && e.elite) dmg *= 1 + 0.25*star('bl_boss');
   e.hp -= dmg; e.flash = 0.08;
   S.texts.push({x:e.x+(Math.random()*16-8), y:e.y-e.r, v:Math.round(dmg), t:0.7, col: opt.dot?'#4be3a0':(crit?'#ffdb4d':'#fff'), big:crit});
-  if(e.hp<=0){ e.dead=true; S.gold+=e.gold; S.kills++; burst(e.x,e.y,e.col,10); if(e.boss){ burst(e.x,e.y,'#ffd84a',30); S.wheelQ++; } }
+  if(e.hp<=0){ e.dead=true; S.gold+=e.gold; S.kills++; burst(e.x,e.y,e.col,10); if(e.boss){
+    burst(e.x,e.y,'#ffd84a',30); S.wheelQ++;
+    // 小頭目賞金：第一隻 500、第二隻 700，之後每隻依 1.4 倍比例增加
+    const bounty = Math.round(500*Math.pow(1.4, S.bossN++)/10)*10;
+    S.gold += bounty;
+    S.texts.push({x:e.x,y:e.y-40,v:`賞金 +${bounty}`,t:1.8,col:'#ffd84a',big:true});
+  } }
 }
 function applyPoison(e, dps, dur){
   e.poison = Math.max(e.poison, dps * (1+0.30*star('po_dot')));
