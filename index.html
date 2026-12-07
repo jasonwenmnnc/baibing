@@ -8,8 +8,10 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{height:100%;background:#15110d;color:#f3e6cc;font-family:"PingFang TC","Noto Sans TC",sans-serif;overflow:hidden;touch-action:none}
-#app{position:relative;margin:0 auto;height:100%;max-width:480px;display:flex;flex-direction:column}
-#cv{flex:1;width:100%;display:block}
+#app{position:relative;margin:0 auto;height:100%;height:100dvh;max-width:480px;display:flex;flex-direction:column;overflow:hidden}
+#stage{flex:1;min-height:0;position:relative}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#bar{flex:none}
 #bar{display:flex;gap:10px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:#221a12;border-top:2px solid #5a4329}
 .btn{flex:1;border:none;border-radius:10px;padding:10px 4px;font-size:17px;font-weight:700;color:#2a1c0c;background:linear-gradient(#f5c96a,#d99a2b);box-shadow:0 3px 0 #8a5a14;cursor:pointer;font-family:inherit}
 .btn small{display:block;font-size:12px;font-weight:600;opacity:.85}
@@ -56,12 +58,15 @@ html,body{height:100%;background:#15110d;color:#f3e6cc;font-family:"PingFang TC"
 .gbox{background:#2b2218;border-radius:12px;padding:12px;width:100%;margin-bottom:10px}
 .gbox .row{display:flex;gap:8px;margin-top:8px}
 .btnBack{position:sticky;bottom:0;margin-top:14px;flex:none;width:200px}
+.ib{background:#2b2218;border-radius:10px;padding:10px 12px;margin-bottom:8px;border-left:4px solid #d99a2b}
+.ib .t{font-weight:800;font-size:14.5px;margin-bottom:2px}
+.ib .s{opacity:.8;font-size:12.5px}
 .help{font-size:13.5px;text-align:left;line-height:1.7;max-width:360px;margin-bottom:16px;opacity:.9}
 </style>
 </head>
 <body>
 <div id="app">
-  <canvas id="cv"></canvas>
+  <div id="stage"><canvas id="cv"></canvas></div>
   <div id="bar">
     <button class="btn alt" id="bLearn">修習武學<small id="cLearn">60</small></button>
     <button class="btn" id="bRecruit">招募兵家<small id="cRecruit">30</small></button>
@@ -150,6 +155,12 @@ html,body{height:100%;background:#15110d;color:#f3e6cc;font-family:"PingFang TC"
     <div id="msInfo" style="font-size:12px;line-height:1.55;margin:-6px 0 12px;color:#ffd77a;text-align:left;width:100%"></div>
     <div class="cards" id="cards"></div>
     <button class="btn alt" style="flex:none;width:200px" id="bReroll">重新抽選<small id="cReroll">20</small></button>
+  </div>
+
+  <div class="ov top" id="ovInfo">
+    <h2 id="infoTitle" style="font-size:24px"></h2>
+    <div id="infoBody" style="width:100%;text-align:left;font-size:13.5px;line-height:1.65"></div>
+    <button class="btn btnBack" id="bInfoClose">繼續戰鬥</button>
   </div>
 
   <div class="ov" id="ovEnd">
@@ -314,6 +325,8 @@ function resize(){
   WALL_Y = GRID_Y - 40;
 }
 window.addEventListener('resize', resize);
+window.addEventListener('orientationchange', ()=>setTimeout(resize,200));
+if(window.visualViewport) visualViewport.addEventListener('resize', resize);
 
 // ===================== 狀態 =====================
 let S;
@@ -703,21 +716,22 @@ function draw(){
     ctx.fillStyle = canMerge ? '#5e4a1c' : hl ? '#3d3022' : '#352819';
     rr(x+3,y+3,CELL_W-6,CELL_H-6,8); ctx.fill();
     const h=S.grid[i];
-    if(h && !(drag && drag.from===i)) drawHero(h, x+CELL_W/2, y+CELL_H/2, 1+(h.pop>0?h.pop:0));
+    if(h && !(drag && drag.moved && drag.from===i)) drawHero(h, x+CELL_W/2, y+CELL_H/2, 1+(h.pop>0?h.pop:0));
     if(drag && h && i!==drag.from && h.school===drag.h.school && h.lvl===drag.h.lvl && h.lvl<5){
       ctx.strokeStyle='#ffd84a'; ctx.lineWidth=2; ctx.setLineDash([4,3]); rr(x+3,y+3,CELL_W-6,CELL_H-6,8); ctx.stroke(); ctx.setLineDash([]);
     }
   }
-  if(drag) drawHero(drag.h, drag.x, drag.y, 1.15, 0.85);
+  if(drag && drag.moved) drawHero(drag.h, drag.x, drag.y, 1.15, 0.85);
 
   // 頂部 HUD
   ctx.fillStyle='#0007'; ctx.fillRect(0,0,W,FIELD_TOP-30);
   ctx.textAlign='left'; ctx.fillStyle='#ffd77a'; ctx.font='bold 15px sans-serif';
   ctx.fillText(`第 ${S.chapter} 章`, 12, 22);
   ctx.fillStyle='#f3e6cc'; ctx.font='12px sans-serif'; ctx.fillText(`波次 ${S.wave}/${S.waveMax}`, 76, 22);
-  ctx.fillStyle='#ffd84a'; ctx.font='bold 15px sans-serif'; ctx.textAlign='right'; ctx.fillText(`◎ ${S.gold}`, W-92, 22);
+  ctx.fillStyle='#ffd84a'; ctx.font='bold 15px sans-serif'; ctx.textAlign='left'; ctx.fillText(`◎ ${S.gold}`, 146, 22);
   drawSchoolPanel();
   // 按鈕：暫停 / 倍速
+  drawBtn(W-136,6,52,26, '武學');
   drawBtn(W-80,6,34,26, S.paused?'▶':'❚❚');
   drawBtn(W-42,6,34,26, `×${S.speed}`);
 
@@ -729,10 +743,12 @@ function draw(){
   if(S.paused && !anyOverlay()){ ctx.fillStyle='#0008'; ctx.fillRect(0,FIELD_TOP,W,WALL_Y-FIELD_TOP); ctx.fillStyle='#fff'; ctx.font='bold 26px sans-serif'; ctx.textAlign='center'; ctx.fillText('暫停中',W/2,(FIELD_TOP+WALL_Y)/2); }
 }
 // 右上角流派面板：武學星數、已得加成、下一階加成、同派加成
+let panelRect=null;
 function drawSchoolPanel(){
   const rows = SKEYS.map(k=>({k, st:schoolStars(k), n:schoolCount(k)})).filter(r=>r.st>0 || r.n>=3);
-  if(!rows.length) return;
+  if(!rows.length){ panelRect=null; return; }
   const pw=150, rh=27, x=W-pw-4; let y=FIELD_TOP+4;
+  panelRect={x, y, h:rows.length*rh+6};
   ctx.fillStyle='#0009'; rr(x,y,pw,rows.length*rh+6,8); ctx.fill();
   y+=4; ctx.textAlign='left';
   for(const r of rows){
@@ -774,15 +790,18 @@ function cellAt(p){
 cv.addEventListener('pointerdown',ev=>{
   if(!S || S.over) return;
   const p=toLocal(ev);
+  if(p.y<34 && p.x>W-138 && p.x<W-82){ showArtsInfo(); return; }
   if(p.y<34 && p.x>W-82 && p.x<W-44){ S.paused=!S.paused; return; }
+  if(panelRect && p.x>panelRect.x && p.y>panelRect.y && p.y<panelRect.y+panelRect.h){ showArtsInfo(); return; }
   if(p.y<34 && p.x>=W-44){ S.speed = S.speed===1?2:(S.speed===2?3:1); return; }
   const i=cellAt(p);
-  if(i>=0 && S.grid[i]){ drag={from:i,h:S.grid[i],x:p.x,y:p.y}; hoverCell=i; cv.setPointerCapture(ev.pointerId); }
+  if(i>=0 && S.grid[i]){ drag={from:i,h:S.grid[i],x:p.x,y:p.y,sx:p.x,sy:p.y,moved:false}; hoverCell=i; cv.setPointerCapture(ev.pointerId); }
 });
-cv.addEventListener('pointermove',ev=>{ if(!drag) return; const p=toLocal(ev); drag.x=p.x; drag.y=p.y; hoverCell=cellAt(p); });
+cv.addEventListener('pointermove',ev=>{ if(!drag) return; const p=toLocal(ev); drag.x=p.x; drag.y=p.y; if(Math.hypot(p.x-drag.sx,p.y-drag.sy)>8) drag.moved=true; hoverCell=cellAt(p); });
 cv.addEventListener('pointerup',ev=>{
   if(!drag) return;
-  const to=hoverCell, from=drag.from, h=drag.h; drag=null; hoverCell=-1;
+  const to=hoverCell, from=drag.from, h=drag.h, moved=drag.moved; drag=null; hoverCell=-1;
+  if(!moved && to===from){ showHeroInfo(from); return; }
   if(to<0||to===from) return;
   const t=S.grid[to];
   if(!t){ S.grid[to]=h; S.grid[from]=null; }
@@ -844,6 +863,43 @@ function rollCards(){
   }).join('<br>');
   $('cReroll').textContent='◎ '+rerollCost();
   $('bReroll').disabled = S.gold<rerollCost();
+}
+// ===================== 遊戲內資訊 =====================
+let infoWasPaused=false;
+function openInfo(title, html){
+  infoWasPaused=S.paused; S.paused=true; drag=null; hoverCell=-1;
+  $('infoTitle').innerHTML=title; $('infoBody').innerHTML=html; $('ovInfo').scrollTop=0; show('ovInfo');
+}
+$('bInfoClose').onclick=()=>{ hide('ovInfo'); S.paused=infoWasPaused; };
+function msHtml(k){
+  const st=schoolStars(k);
+  return MILESTONES.map(m=>`<span style="opacity:${st>=m.n?1:.45}">${st>=m.n?'✔':'・'}★${m.n} ${m.d}</span>`).join('<br>');
+}
+function showHeroInfo(i){
+  const h=S.grid[i]; if(!h) return;
+  const c=SCHOOLS[h.school], o=inn(h), st=heroStats(h), n=schoolCount(h.school), lv=cardLv(h.school,h.lvl), tc=TIER_COL[h.lvl-1];
+  openInfo(`<span style="color:${tc}">${title(h)}</span>`,
+   `<div class="ib" style="border-color:${tc}"><div class="t"><span style="color:${c.color}">${c.full}</span>・<span style="color:${tc}">${TIER_NAME[h.lvl-1]} ${h.lvl} 階</span></div>
+      <div class="s">${c.desc}</div>
+      目前攻擊 <b>${Math.round(st.atk)}</b>・每秒出手 <b>${(1/st.cd).toFixed(2)}</b> 次</div>
+    <div class="ib" style="border-color:#ffd84a"><div class="t">天生技能「${o.n}」</div>${innDesc(o)}</div>
+    <div class="ib"><div class="t">加成來源</div>
+      名俠卡牌：${lv?`Lv ${lv}（攻擊 +${12*lv}%）`:'未取得'}<br>
+      同派：場上 ${n} 隻${n>=3?`，攻擊 ×${synMul(h.school).toFixed(2)}`:'（3 隻起有加成）'}<br>
+      裝備：${c.full}攻擊 ×${equipAtk(h.school).toFixed(2)}</div>
+    <div class="ib"><div class="t">${c.full}精通（已學 ★${schoolStars(h.school)}）</div>${msHtml(h.school)}</div>
+    <div class="s" style="text-align:center">${h.lvl<5?`把另一隻 ${title(h)} 拖過來合成，可晉升為「${TITLES[h.school][h.lvl]}」`:'已是最高階'}</div>`);
+}
+function showArtsInfo(){
+  const learned = SKEYS.filter(k=>schoolStars(k)>0 || schoolCount(k)>0);
+  let html = learned.length ? '' : '<div class="ib">還沒有學任何武學，也還沒有兵家。</div>';
+  for(const k of learned){
+    const c=SCHOOLS[k], arts=ARTS.filter(a=>a.s===k && star(a.id)>0), n=schoolCount(k);
+    html += `<div class="ib" style="border-color:${c.color}"><div class="t" style="color:${c.color}">${c.full}・★${schoolStars(k)}・場上 ${n} 隻${n>=3?`（同派 ×${synMul(k).toFixed(2)}）`:''}</div>
+      ${arts.length?arts.map(a=>`<span style="color:${TIER_COL[a.t-1]}">●</span> <b>${a.n}</b> ${'★'.repeat(star(a.id))}：${a.d(star(a.id))}`).join('<br>'):'<span class="s">尚未學習本派武學</span>'}
+      <div class="s" style="margin-top:6px">${msHtml(k)}</div></div>`;
+  }
+  openInfo('武學與加成', html + '<div class="s" style="text-align:center">點場上的兵家可查看該名俠的天生技能</div>');
 }
 function show(id){ $(id).classList.add('show'); }
 function hide(id){ $(id).classList.remove('show'); }
