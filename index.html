@@ -48,6 +48,7 @@ html,body{height:100%;background:#15110d;color:#f3e6cc;font-family:"PingFang TC"
 .mc{background:#2b2218;border:2px solid #4a3a28;border-radius:8px;padding:6px 2px;font-size:11px;line-height:1.35;position:relative;min-height:62px}
 .mc b{display:block;font-size:12.5px}
 .mc.off{opacity:.35;filter:grayscale(1)}
+.mc.semi{opacity:.55}
 .mc.eq{box-shadow:0 0 0 2px #ffd84a inset;background:#3d3019}
 .mc .tag{position:absolute;top:-6px;right:-4px;background:#e0443a;color:#fff;font-size:9.5px;border-radius:6px;padding:0 4px;font-weight:800}
 .mc .tag.up{background:#3f9c80}
@@ -99,7 +100,10 @@ html,body{height:100%;background:#15110d;color:#f3e6cc;font-family:"PingFang TC"
       ・神兵裝備：兵刃、護甲、飾物各裝一件，重複抽到即升級<br>
       ・兵家階級顏色：<b style="color:#f2f2f2">白</b>→<b style="color:#4cd964">綠</b>→<b style="color:#4aa3ff">藍</b>→<b style="color:#ffb020">橙</b>→<b style="color:#ff3b30">紅</b><br>
       ・武學也分五階：一階預設可學，抽到該流派二～五階名俠卡牌後自動解鎖同階武學<br>
-      ・本局累計學習 2／6／10／15／20 次武學，各得一個全體加成<br>
+      ・同一流派學習 2／6／10／15／20 次武學，該流派各得一個加成（右上角顯示）<br>
+      ・場上同流派 3 隻起每隻攻擊 ×1.1，4 隻 ×1.21，以此類推<br>
+      ・每位名俠都有天生技能，例如範圍、暴擊、多發、穿透<br>
+      ・格子滿了還能招募：會蓋掉最低階的兵家<br>
       ・大廳可選「從第 1 章開始」或「接續」已到達的章節（附補助銅錢）
     </div>
     <div class="schools" id="schoolList"></div>
@@ -108,7 +112,8 @@ html,body{height:100%;background:#15110d;color:#f3e6cc;font-family:"PingFang TC"
 
   <div class="ov top" id="ovCards">
     <h2>名俠卡牌</h2>
-    <p>每級使該名俠上場時攻擊 +12%（最高 10 級）<br>取得二～五階卡牌，會自動解鎖該流派同階的武學</p>
+    <p>每位名俠都有天生技能（場上即生效）；卡牌每級再加攻擊 +12%（最高 10 級）<br>取得二～五階卡牌，會自動解鎖該流派同階的武學・點卡片看詳情</p>
+    <div id="cardDetail" style="display:none;width:100%;text-align:left;background:#2b2218;border:1px solid #d99a2b;border-radius:10px;padding:10px;font-size:13px;line-height:1.6;margin-bottom:6px;position:sticky;top:0;z-index:2"></div>
     <div id="cardList" style="width:100%"></div>
     <button class="btn btnBack" data-back>返回</button>
   </div>
@@ -142,7 +147,7 @@ html,body{height:100%;background:#15110d;color:#f3e6cc;font-family:"PingFang TC"
   <div class="ov" id="ovLearn">
     <h2>修習武學</h2>
     <p>選一門武學學習或升星（只對該流派生效）</p>
-    <div id="msInfo" style="font-size:12.5px;line-height:1.6;margin:-6px 0 12px;color:#ffd77a"></div>
+    <div id="msInfo" style="font-size:12px;line-height:1.55;margin:-6px 0 12px;color:#ffd77a;text-align:left;width:100%"></div>
     <div class="cards" id="cards"></div>
     <button class="btn alt" style="flex:none;width:200px" id="bReroll">重新抽選<small id="cReroll">20</small></button>
   </div>
@@ -178,6 +183,36 @@ const TITLES = {
 };
 const title = h => TITLES[h.school][h.lvl-1];
 const TIER_W = [38,28,18,11,5];
+// 每位名俠（流派 × 階級）的天生技能
+// atk 攻擊、spd 攻速、crit 暴擊率、cdmg 暴擊傷害、extra 多發、extraP 機率多發、pierce 穿透、wide 範圍、
+// boss 對頭目、twice 連刺機率、rep 連刺次數、kb 擊退、dot 毒傷、slow 緩速、knife 必暴飛刀
+const INNATE = {
+  sword :[{n:'快劍',spd:.10},{n:'越女劍',crit:.10},{n:'劍器舞',extra:1},{n:'劍聖',extra:1,pierce:1},{n:'青蓮劍歌',extra:2,pierce:1,cdmg:.5}],
+  blade :[{n:'重刀',atk:.10},{n:'快刀',spd:.15},{n:'大刀',wide:.30},{n:'破釜沉舟',boss:.40,wide:.30},{n:'青龍偃月',atk:.30,wide:.40,kb:6}],
+  spear :[{n:'長槍',atk:.10},{n:'白馬突',kb:4},{n:'回馬槍',twice:.20},{n:'楊家槍陣',wide:.40,twice:.20},{n:'七進七出',wide:.40,twice:.30,rep:2}],
+  bow   :[{n:'瞄準',crit:.05},{n:'雙鵰',extraP:.20},{n:'百步穿楊',crit:.20},{n:'飛將',pierce:2,crit:.10},{n:'射日',extra:2,pierce:1,cdmg:.5}],
+  dart  :[{n:'飛鏢',atk:.10},{n:'連環鏢',extra:1},{n:'例不虛發',crit:.25},{n:'身輕如燕',spd:.25,extra:1},{n:'小李飛刀',knife:1,extra:1,crit:.15}],
+  poison:[{n:'草藥',dot:.10},{n:'蠱毒',wide:.20},{n:'麻沸散',slow:.20,dot:.10},{n:'五毒',dot:.40,wide:.20},{n:'蛤蟆功',dot:.60,wide:.40,slow:.20}],
+};
+const inn = h => INNATE[h.school][h.lvl-1];
+function innDesc(o){
+  const p=[], pc=v=>Math.round(v*100)+'%';
+  if(o.atk) p.push('攻擊 +'+pc(o.atk));
+  if(o.spd) p.push('攻速 +'+pc(o.spd));
+  if(o.crit) p.push('暴擊率 +'+pc(o.crit));
+  if(o.cdmg) p.push('暴擊傷害 +'+pc(o.cdmg));
+  if(o.extra) p.push(`每次多發 ${o.extra} 發`);
+  if(o.extraP) p.push(`${pc(o.extraP)} 機率多射一箭`);
+  if(o.pierce) p.push(`穿透 ${o.pierce} 名敵人`);
+  if(o.wide) p.push('範圍 +'+pc(o.wide));
+  if(o.boss) p.push('對頭目傷害 +'+pc(o.boss));
+  if(o.twice) p.push(`${pc(o.twice)} 機率連刺${o.rep>1?o.rep+' 次':''}`);
+  if(o.kb) p.push('擊退敵人');
+  if(o.dot) p.push('毒傷 +'+pc(o.dot));
+  if(o.slow) p.push('中毒緩速 '+pc(o.slow));
+  if(o.knife) p.push('額外一把必暴擊的三倍飛刀');
+  return p.join('，');
+}
 // 階級顏色：1 白、2 綠、3 藍、4 橙黃、5 紅
 const TIER_COL = ['#f2f2f2','#4cd964','#4aa3ff','#ffb020','#ff3b30'];
 const TIER_NAME = ['白','綠','藍','橙','紅'];
@@ -252,13 +287,13 @@ const ARTS = [
   {id:'po_frail', s:'poison', t:4, n:'腐心毒', d:k=>`中毒的敵人受到所有傷害 +${8*k}%`},
   {id:'po_god', s:'poison', t:5, n:'萬毒歸宗', d:k=>`毒傷再 +${40*k}%`},
 ];
-// 武學數量里程碑（本局累計學習次數）
+// 流派武學里程碑：同一流派累計學習（含升星）達到次數，該流派獲得加成
 const MILESTONES = [
-  {n:2,  d:'全體攻擊 +10%'},
-  {n:6,  d:'全體攻速 +10%'},
-  {n:10, d:'全體暴擊率 +10%'},
-  {n:15, d:'敵人移動速度 -15%'},
-  {n:20, d:'所有兵家 15% 機率連擊'},
+  {n:2,  k:'攻', d:'攻擊 +10%'},
+  {n:6,  k:'速', d:'攻速 +10%'},
+  {n:10, k:'暴', d:'暴擊率 +10%'},
+  {n:15, k:'強', d:'攻擊再 +20%'},
+  {n:20, k:'連', d:'15% 機率連擊'},
 ];
 const MAXSTAR = 5;
 
@@ -299,20 +334,32 @@ function newGame(startCh=1){
 const star = id => S.arts[id]||0;
 const artUnlocked = a => a.t===1 || cardLv(a.s,a.t)>0;
 const totalArts = () => Object.values(S.arts).reduce((a,b)=>a+b,0);
-const ms = i => totalArts() >= MILESTONES[i].n;
+const sms = (s,i) => schoolStars(s) >= MILESTONES[i].n;
+const msCount = s => MILESTONES.filter((m,i)=>sms(s,i)).length;
 function gainArt(id){
-  const before = MILESTONES.filter((m,i)=>ms(i)).length;
+  const s = ARTS.find(a=>a.id===id).s, before = msCount(s);
   S.arts[id]=star(id)+1;
-  const after = MILESTONES.filter((m,i)=>ms(i)).length;
-  for(let i=before;i<after;i++) S.banner={text:`武學精通 ${MILESTONES[i].n}・${MILESTONES[i].d}`, t:2.2};
+  const after = msCount(s);
+  for(let i=before;i<after;i++) S.banner={text:`${SCHOOLS[s].full}精通 ${MILESTONES[i].n}・${MILESTONES[i].d}`, t:2.2};
 }
+// 同派加成：場上同流派 3 隻起，每多一隻攻擊 ×1.1（3 隻 1.1 倍、4 隻 1.21 倍…）
+const schoolCount = s => S.grid.reduce((t,h)=>t+(h&&h.school===s?1:0),0);
+const synMul = s => { const n=schoolCount(s); return n>=3 ? Math.pow(1.1,n-2) : 1; };
 const randSchool = () => SKEYS[Math.floor(Math.random()*SKEYS.length)];
 function schoolStars(s){ return ARTS.filter(a=>a.s===s).reduce((t,a)=>t+star(a.id),0); }
 
-function place(school, lvl){
+function place(school, lvl, replace=false){
   const empty = S.grid.map((g,i)=>g?null:i).filter(i=>i!==null);
-  if(!empty.length) return false;
-  const i = empty[Math.floor(Math.random()*empty.length)];
+  let i;
+  if(empty.length) i = empty[Math.floor(Math.random()*empty.length)];
+  else if(replace){
+    // 格子已滿：蓋掉階級最低的兵家，同樣低的隨機挑一個
+    const min = Math.min(...S.grid.map(g=>g.lvl));
+    const lows = S.grid.map((g,k)=>g.lvl===min?k:-1).filter(k=>k>=0);
+    i = lows[Math.floor(Math.random()*lows.length)];
+    const c=cellCenter(i), old=S.grid[i];
+    S.texts.push({x:c.x,y:c.y-30,v:`取代 ${title(old)}`,t:1,col:'#ff9b7a',big:true});
+  } else return false;
   S.grid[i] = {school, lvl, cdT:Math.random()*0.5, pop:0.3};
   return true;
 }
@@ -355,8 +402,12 @@ function heroStats(h){
   const sc = SCHOOLS[h.school], s=h.school;
   let atk = sc.dmg * Math.pow(1.85, h.lvl-1) * (1 + 0.04*schoolStars(s)) * (1 + 0.12*cardLv(s,h.lvl)) * equipAtk(s);
   let cd = sc.cd / (1 + 0.05*eqLv('t_wind'));
-  if(ms(0)) atk*=1.1;
-  if(ms(1)) cd/=1.1;
+  const o = inn(h);
+  atk *= (1 + (o.atk||0)) * synMul(s);
+  cd /= 1 + (o.spd||0);
+  if(sms(s,0)) atk*=1.1;
+  if(sms(s,1)) cd/=1.1;
+  if(sms(s,3)) atk*=1.2;
   if(s==='sword'){ atk*=1+.15*star('sw_atk'); cd/=1+.12*star('sw_spd'); }
   if(s==='blade'){ atk*=1+.20*star('bl_atk'); }
   if(s==='spear'){ atk*=1+.18*star('sp_atk'); }
@@ -377,9 +428,11 @@ function randomEnemy(){
 function damage(e, dmg, school, opt={}){
   if(e.dead) return;
   let crit=false;
-  let critRate = 0.05 + 0.03*eqLv('t_eye') + (ms(2)?0.1:0) + (school==='bow' ? 0.15 + 0.08*star('bw_crit') : 0);
-  let critMul = 1.8 + (school==='bow' ? 0.35*star('bw_cdmg') : 0);
-  if(!opt.noCrit && Math.random()<critRate){ dmg*=critMul; crit=true; }
+  let critRate = 0.05 + 0.03*eqLv('t_eye') + (sms(school,2)?0.1:0) + (opt.cb||0) + (school==='bow' ? 0.15 + 0.08*star('bw_crit') : 0);
+  let critMul = 1.8 + (opt.cm||0) + (school==='bow' ? 0.35*star('bw_cdmg') : 0);
+  if(!opt.noCrit && (opt.forceCrit || Math.random()<critRate)){ dmg*=critMul; crit=true; }
+  if(opt.bossB && e.elite) dmg *= 1 + opt.bossB;
+  if(opt.kb && !e.boss) e.y -= opt.kb*3;
   if(e.poisonT>0) dmg *= 1 + 0.08*star('po_frail');
   if(school==='blade' && e.elite) dmg *= 1 + 0.25*star('bl_boss');
   if(school==='blade' && e.hp < e.maxHp*0.3) dmg *= 1 + 0.30*star('bl_exec');
@@ -393,7 +446,8 @@ function damage(e, dmg, school, opt={}){
     S.texts.push({x:e.x,y:e.y-40,v:`賞金 +${bounty}`,t:1.8,col:'#ffd84a',big:true});
   } }
 }
-function applyPoison(e, dps, dur){
+function applyPoison(e, dps, dur, slow=0){
+  if(slow) e.pslow = Math.max(e.pslow||0, slow);
   e.poison = Math.max(e.poison, dps * (1+0.30*star('po_dot')) * (1+0.40*star('po_god')));
   e.poisonT = Math.max(e.poisonT, dur);
 }
@@ -402,40 +456,45 @@ function burst(x,y,col,n){ for(let i=0;i<n;i++){ const a=Math.random()*Math.PI*2
 function heroAttack(h, i){
   const t = h.school==='bow' ? randomEnemyWeighted() : frontEnemy();
   if(!t) return false;
-  const o = cellCenter(i), st = heroStats(h), s=h.school;
+  const o = cellCenter(i), st = heroStats(h), s=h.school, I=inn(h);
   const ang = Math.atan2(t.y-o.y, t.x-o.x);
+  const base = {dmg:st.atk, cb:I.crit||0, cm:I.cdmg||0, bossB:I.boss||0, kb:I.kb||0, lvl:h.lvl};
   if(s==='sword'){
-    let n = 1 + (Math.random()<0.12*star('sw_multi') ? 2 : 0);
-    for(let k=0;k<n;k++) S.projs.push({k:'sword',x:o.x+(k-(n-1)/2)*10,y:o.y-20,ang:ang+(k-(n-1)/2)*0.4,v:420,tgt:t,dmg:st.atk,r:6,t:2.5});
+    let n = 1 + (I.extra||0) + (Math.random()<0.12*star('sw_multi') ? 2 : 0);
+    for(let k=0;k<n;k++) S.projs.push({...base,k:'sword',x:o.x+(k-(n-1)/2)*10,y:o.y-20,ang:ang+(k-(n-1)/2)*0.4,v:420,tgt:t,r:6,t:2.5,pierce:I.pierce||0,hit:new Set()});
   } else if(s==='blade'){
-    const w = 22*(1+0.25*star('bl_wide'));
-    S.projs.push({k:'blade',x:o.x,y:o.y-20,ang,v:300+30*star('bl_wide'),dmg:st.atk,r:w,hit:new Set(),t:2.5});
+    const w = 22*(1+0.25*star('bl_wide')+(I.wide||0));
+    S.projs.push({...base,k:'blade',x:o.x,y:o.y-20,ang,v:300+30*star('bl_wide'),r:w,hit:new Set(),t:2.5});
   } else if(s==='spear'){
-    spearThrust(o, ang, st.atk);
-    if(Math.random()<0.12*star('sp_twice')) setTimeout(()=>{ if(!S.over) spearThrust(o, ang, st.atk); },120);
+    spearThrust(o, ang, base, I.wide||0);
+    if(Math.random() < 0.12*star('sp_twice') + (I.twice||0)){
+      for(let r=1;r<=(I.rep||1);r++) setTimeout(()=>{ if(!S.over) spearThrust(o, ang, base, I.wide||0); },120*r);
+    }
   } else if(s==='bow'){
-    const n = Math.random()<0.12*star('bw_multi') ? 3 : 1;
-    for(let k=0;k<n;k++) S.projs.push({k:'arrow',x:o.x,y:o.y-20,ang:ang+(k-(n-1)/2)*0.15,v:620,tgt:k===(n-1)/2||n===1?t:randomEnemy(),dmg:st.atk,r:5,t:2});
+    let n = 1 + (I.extra||0) + (Math.random()<0.12*star('bw_multi') ? 2 : 0) + (Math.random()<(I.extraP||0) ? 1 : 0);
+    for(let k=0;k<n;k++) S.projs.push({...base,k:'arrow',x:o.x,y:o.y-20,ang:ang+(k-(n-1)/2)*0.15,v:620,tgt:k===0?t:randomEnemy(),r:5,t:2,pierce:I.pierce||0,hit:new Set()});
   } else if(s==='dart'){
-    const n = 3 + star('dt_more');
-    for(let k=0;k<n;k++){ const a = ang + (k-(n-1)/2)*0.13; S.projs.push({k:'dart',x:o.x,y:o.y-20,ang:a,v:480,dmg:st.atk,r:5,t:1.6,lvl:h.lvl,pierce:star('dt_pierce'),hit:new Set()}); }
+    const n = 3 + star('dt_more') + (I.extra||0);
+    for(let k=0;k<n;k++){ const a = ang + (k-(n-1)/2)*0.13; S.projs.push({...base,k:'dart',x:o.x,y:o.y-20,ang:a,v:480,r:5,t:1.6,pierce:star('dt_pierce'),hit:new Set()}); }
+    if(I.knife) S.projs.push({...base,dmg:st.atk*3,forceCrit:true,k:'dart',big:true,x:o.x,y:o.y-20,ang,v:560,tgt:t,r:8,t:2,pierce:0,hit:new Set()});
   } else if(s==='poison'){
-    S.projs.push({k:'orb',x:o.x,y:o.y-20,ang,v:260,tgt:t,dmg:st.atk,r:8,t:3,lvl:h.lvl});
+    S.projs.push({...base,k:'orb',x:o.x,y:o.y-20,ang,v:260,tgt:t,r:8,t:3,dotB:I.dot||0,wide:I.wide||0,slow:I.slow||0});
   }
   h.pop = 0.12;
   return true;
 }
+const popt = p => ({cb:p.cb, cm:p.cm, bossB:p.bossB, kb:p.kb, forceCrit:p.forceCrit});
 function randomEnemyWeighted(){ return Math.random()<0.6 ? frontEnemy() : randomEnemy(); }
-function spearThrust(o, ang, dmg){
+function spearThrust(o, ang, base, wide=0){
+  const dmg = base.dmg;
   const len = 900, ex=o.x+Math.cos(ang)*len, ey=o.y+Math.sin(ang)*len;
   const dx=ex-o.x, dy=ey-o.y, L2=dx*dx+dy*dy;
   for(const e of S.enemies){
     if(e.dead) continue;
     const tt = Math.max(0,Math.min(1,((e.x-o.x)*dx+(e.y-o.y)*dy)/L2));
     const px=o.x+dx*tt, py=o.y+dy*tt;
-    if(Math.hypot(e.x-px,e.y-py) < e.r+8*(1+0.3*star('sp_wide'))){
-      damage(e,dmg,'spear');
-      const kb = 4*star('sp_push'); if(kb && !e.boss) e.y -= kb*3;
+    if(Math.hypot(e.x-px,e.y-py) < e.r+8*(1+0.3*star('sp_wide')+wide)){
+      damage(e,dmg,'spear',{...popt(base), kb:(base.kb||0)+4*star('sp_push')});
     }
   }
   S.fx.push({k:'beam',x1:o.x,y1:o.y-20,x2:ex,y2:ey,t:0.18,col:SCHOOLS.spear.color});
@@ -464,7 +523,7 @@ function update(dt){
     if(h.pop>0) h.pop-=dt;
     if(drag && drag.from===i) return;
     h.cdT -= dt;
-    if(h.cdT<=0){ if(heroAttack(h,i)) h.cdT = (ms(4) && Math.random()<0.15) ? 0.08 : heroStats(h).cd; else h.cdT = 0.1; }
+    if(h.cdT<=0){ if(heroAttack(h,i)) h.cdT = (sms(h.school,4) && Math.random()<0.15) ? 0.08 : heroStats(h).cd; else h.cdT = 0.1; }
   });
   // 敵人
   for(const e of S.enemies){
@@ -475,7 +534,8 @@ function update(dt){
       if(e.dotAcc>=0.5){ damage(e, e.poison*0.5, 'poison', {noCrit:true, dot:true}); e.dotAcc=0; }
       if(e.poisonT<=0) e.poison=0;
     }
-    const slow = (e.poisonT>0 ? Math.max(0.3, 1-0.08*star('po_slow')) : 1) * (ms(3)?0.85:1);
+    if(e.poisonT<=0) e.pslow=0;
+    const slow = e.poisonT>0 ? Math.max(0.25, 1-0.08*star('po_slow')-(e.pslow||0)) : 1;
     if(e.y < WALL_Y - e.r){ e.y += e.spd*slow*dt; }
     else { e.y = WALL_Y - e.r; S.wall -= e.hitDps*dt*(1-Math.min(0.5,0.04*eqLv('a_gold'))); e.atkT=(e.atkT||0)+dt; if(e.atkT>0.6){ e.atkT=0; S.fx.push({k:'hit',x:e.x,y:WALL_Y,t:0.2}); } }
   }
@@ -484,7 +544,7 @@ function update(dt){
   // 毒霧
   for(const c of S.clouds){
     c.t-=dt; c.tick-=dt;
-    if(c.tick<=0){ c.tick=0.4; for(const e of S.enemies) if(Math.hypot(e.x-c.x,e.y-c.y)<c.r+e.r) applyPoison(e,c.dps,2.5); }
+    if(c.tick<=0){ c.tick=0.4; for(const e of S.enemies) if(Math.hypot(e.x-c.x,e.y-c.y)<c.r+e.r) applyPoison(e,c.dps,2.5,c.slow); }
   }
   S.clouds = S.clouds.filter(c=>c.t>0);
   // 投射物
@@ -501,17 +561,17 @@ function update(dt){
     for(const e of S.enemies){
       if(e.dead || p.t<=0) continue;
       if(Math.hypot(e.x-p.x,e.y-p.y) < e.r+p.r){
-        if(p.k==='blade'){ if(p.hit.has(e)) continue; p.hit.add(e); damage(e,p.dmg,'blade'); }
+        if(p.k==='blade'){ if(p.hit.has(e)) continue; p.hit.add(e); damage(e,p.dmg,'blade',popt(p)); }
         else if(p.k==='orb'){ poisonBurst(p); p.t=0; }
         else {
           if(p.hit && p.hit.has(e)) continue;
-          damage(e,p.dmg,p.k==='arrow'?'bow':p.k);
+          damage(e,p.dmg,p.k==='arrow'?'bow':p.k,popt(p));
           if(p.k==='dart' && star('dt_venom')) applyPoison(e, 3*star('dt_venom')*p.lvl, 2);
           if(p.k==='sword' && Math.random()<0.15*star('sw_bounce')){
             const n2 = S.enemies.find(o=>!o.dead && o!==e);
-            if(n2) S.projs.push({k:'sword',x:p.x,y:p.y,ang:Math.atan2(n2.y-p.y,n2.x-p.x),v:420,tgt:n2,dmg:p.dmg,r:6,t:2});
+            if(n2) S.projs.push({...p,x:p.x,y:p.y,ang:Math.atan2(n2.y-p.y,n2.x-p.x),tgt:n2,t:2,pierce:0,hit:new Set([e])});
           }
-          if(p.k==='dart' && p.pierce>0){ p.pierce--; p.hit.add(e); } else p.t=0;
+          if(p.pierce>0){ p.pierce--; p.hit.add(e); p.tgt=null; } else p.t=0;
         }
       }
     }
@@ -528,10 +588,10 @@ function update(dt){
   updateButtons();
 }
 function poisonBurst(p){
-  const pm = (1+0.15*eqLv('w_poison'))*(1+0.12*cardLv('poison',p.lvl));
-  const r = 42*(1+0.15*star('po_area'));
-  for(const e of S.enemies) if(Math.hypot(e.x-p.x,e.y-p.y)<r+e.r){ damage(e,p.dmg,'poison'); applyPoison(e, 6*p.lvl*Math.pow(1.4,p.lvl-1)*pm, 3); }
-  S.clouds.push({x:p.x,y:p.y,r,t:2+0.4*star('po_area'),tick:0.4,dps:4*p.lvl*Math.pow(1.4,p.lvl-1)*pm,maxT:2+0.4*star('po_area')});
+  const pm = (1+0.15*eqLv('w_poison'))*(1+0.12*cardLv('poison',p.lvl))*(1+(p.dotB||0));
+  const r = 42*(1+0.15*star('po_area')+(p.wide||0));
+  for(const e of S.enemies) if(Math.hypot(e.x-p.x,e.y-p.y)<r+e.r){ damage(e,p.dmg,'poison',popt(p)); applyPoison(e, 6*p.lvl*Math.pow(1.4,p.lvl-1)*pm, 3, p.slow); }
+  S.clouds.push({x:p.x,y:p.y,r,t:2+0.4*star('po_area'),tick:0.4,dps:4*p.lvl*Math.pow(1.4,p.lvl-1)*pm,slow:p.slow,maxT:2+0.4*star('po_area')});
 }
 
 function chapterClear(){
@@ -604,7 +664,7 @@ function draw(){
     if(p.k==='sword'){ ctx.fillStyle=SCHOOLS.sword.color; ctx.shadowColor='#5bc0ff'; ctx.shadowBlur=10; ctx.beginPath(); ctx.moveTo(14,0); ctx.lineTo(-8,-3); ctx.lineTo(-8,3); ctx.fill(); ctx.fillStyle='#fff'; ctx.fillRect(-12,-1,5,2); }
     else if(p.k==='blade'){ ctx.strokeStyle='#ff7a45'; ctx.shadowColor='#ff7a45'; ctx.shadowBlur=14; ctx.lineWidth=5; ctx.beginPath(); ctx.arc(-p.r*0.6,0,p.r,-1.1,1.1); ctx.stroke(); ctx.strokeStyle='#fff6'; ctx.lineWidth=2; ctx.stroke(); }
     else if(p.k==='arrow'){ ctx.strokeStyle='#e8f5d0'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(-14,0); ctx.lineTo(8,0); ctx.stroke(); ctx.fillStyle='#9be36b'; ctx.beginPath(); ctx.moveTo(12,0); ctx.lineTo(6,-3); ctx.lineTo(6,3); ctx.fill(); }
-    else if(p.k==='dart'){ ctx.fillStyle='#c99bff'; ctx.beginPath(); ctx.moveTo(8,0); ctx.lineTo(0,-3); ctx.lineTo(-8,0); ctx.lineTo(0,3); ctx.fill(); }
+    else if(p.k==='dart'){ if(p.big){ ctx.scale(2.2,1.6); ctx.shadowColor='#fff'; ctx.shadowBlur=10; } ctx.fillStyle=p.big?'#ffffff':'#c99bff'; ctx.beginPath(); ctx.moveTo(8,0); ctx.lineTo(0,-3); ctx.lineTo(-8,0); ctx.lineTo(0,3); ctx.fill(); }
     else if(p.k==='orb'){ ctx.fillStyle='#2fae78'; ctx.shadowColor='#4be3a0'; ctx.shadowBlur=12; ctx.beginPath(); ctx.arc(0,0,7,0,7); ctx.fill(); ctx.fillStyle='#bfffe0'; ctx.beginPath(); ctx.arc(-2,-2,2,0,7); ctx.fill(); }
     ctx.restore();
   }
@@ -656,12 +716,7 @@ function draw(){
   ctx.fillText(`第 ${S.chapter} 章`, 12, 22);
   ctx.fillStyle='#f3e6cc'; ctx.font='12px sans-serif'; ctx.fillText(`波次 ${S.wave}/${S.waveMax}`, 76, 22);
   ctx.fillStyle='#ffd84a'; ctx.font='bold 15px sans-serif'; ctx.textAlign='right'; ctx.fillText(`◎ ${S.gold}`, W-92, 22);
-  // 流派星級
-  let sx=12; ctx.textAlign='left'; ctx.font='bold 11px sans-serif';
-  for(const k of SKEYS){
-    const st=schoolStars(k); if(!st) continue;
-    ctx.fillStyle=SCHOOLS[k].color; ctx.fillText(`${SCHOOLS[k].name}★${st}`, sx, 36); sx+=46;
-  }
+  drawSchoolPanel();
   // 按鈕：暫停 / 倍速
   drawBtn(W-80,6,34,26, S.paused?'▶':'❚❚');
   drawBtn(W-42,6,34,26, `×${S.speed}`);
@@ -672,6 +727,25 @@ function draw(){
     ctx.fillStyle='#ffd77a'; ctx.font='bold 24px serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(S.banner.text,W/2,H*0.3); ctx.textBaseline='alphabetic'; ctx.globalAlpha=1;
   }
   if(S.paused && !anyOverlay()){ ctx.fillStyle='#0008'; ctx.fillRect(0,FIELD_TOP,W,WALL_Y-FIELD_TOP); ctx.fillStyle='#fff'; ctx.font='bold 26px sans-serif'; ctx.textAlign='center'; ctx.fillText('暫停中',W/2,(FIELD_TOP+WALL_Y)/2); }
+}
+// 右上角流派面板：武學星數、已得加成、下一階加成、同派加成
+function drawSchoolPanel(){
+  const rows = SKEYS.map(k=>({k, st:schoolStars(k), n:schoolCount(k)})).filter(r=>r.st>0 || r.n>=3);
+  if(!rows.length) return;
+  const pw=150, rh=27, x=W-pw-4; let y=FIELD_TOP+4;
+  ctx.fillStyle='#0009'; rr(x,y,pw,rows.length*rh+6,8); ctx.fill();
+  y+=4; ctx.textAlign='left';
+  for(const r of rows){
+    const c=SCHOOLS[r.k], got=MILESTONES.filter((m,i)=>sms(r.k,i)), nx=MILESTONES.find((m,i)=>!sms(r.k,i));
+    ctx.fillStyle=c.color; ctx.font='bold 11px sans-serif';
+    ctx.fillText(`${c.name}★${r.st}`, x+6, y+11);
+    ctx.fillStyle='#ffd84a'; ctx.font='bold 10px sans-serif';
+    ctx.fillText(got.map(m=>m.k).join(''), x+44, y+11);
+    if(r.n>=3){ ctx.fillStyle='#7fe0a0'; ctx.textAlign='right'; ctx.fillText(`同派${r.n}×${synMul(r.k).toFixed(2)}`, x+pw-5, y+11); ctx.textAlign='left'; }
+    ctx.fillStyle='#d8c9a8'; ctx.font='9.5px sans-serif';
+    ctx.fillText(nx ? `下一 ★${nx.n}：${nx.d}` : '已全數精通', x+6, y+23);
+    y+=rh;
+  }
 }
 function drawBtn(x,y,w,h,t){ ctx.fillStyle='#ffffff22'; rr(x,y,w,h,6); ctx.fill(); ctx.fillStyle='#fff'; ctx.font='bold 13px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(t,x+w/2,y+h/2+1); ctx.textBaseline='alphabetic'; }
 function drawHero(h,x,y,sc=1,alpha=1){
@@ -726,13 +800,13 @@ const bLearn=$('bLearn'), bRecruit=$('bRecruit'), endTitle=$('endTitle'), endTex
 const recruitCost=()=>30+S.recruits*8, learnCost=()=>60+S.learns*45, rerollCost=()=>20+S.rerolls*10;
 function updateButtons(){
   $('cRecruit').textContent='◎ '+recruitCost(); $('cLearn').textContent='◎ '+learnCost();
-  bRecruit.disabled = S.gold<recruitCost() || S.grid.every(g=>g);
+  bRecruit.disabled = S.gold<recruitCost();
   bLearn.disabled = S.gold<learnCost() || !ARTS.some(a=>artUnlocked(a) && star(a.id)<MAXSTAR);
 }
 bRecruit.onclick=()=>{
   if(S.over || S.gold<recruitCost()) return;
   const lvl = Math.random()<0.08 ? 2 : 1;
-  if(place(randSchool(), lvl)){ S.gold-=recruitCost(); S.recruits++; }
+  if(place(randSchool(), lvl, true)){ S.gold-=recruitCost(); S.recruits++; }
   updateButtons();
 };
 let offered=[];
@@ -762,9 +836,12 @@ function rollCards(){
     el.onclick=()=>{ gainArt(a.id); hide('ovLearn'); S.paused=false; updateButtons(); };
     box.appendChild(el);
   }
-  const tot=totalArts(), nx=MILESTONES.find(m=>tot<m.n);
-  $('msInfo').innerHTML = `已學 ${tot} 次武學` + (nx?`・學滿 ${nx.n} 次：<b>${nx.d}</b>`:'・已全數精通') + '<br>' +
-    MILESTONES.map(m=>`<span style="opacity:${tot>=m.n?1:.4}">${tot>=m.n?'✔':'・'}${m.n}</span>`).join(' ');
+  const showS = [...new Set([...offered.map(a=>a.s), ...SKEYS.filter(k=>schoolStars(k)>0)])];
+  $('msInfo').innerHTML = '流派精通（同流派學 2／6／10／15／20 次各得加成）<br>' + showS.map(k=>{
+    const st=schoolStars(k), nx=MILESTONES.find(m=>st<m.n), got=MILESTONES.filter(m=>st>=m.n);
+    return `<span style="color:${SCHOOLS[k].color}">${SCHOOLS[k].full}★${st}</span>` +
+      (got.length?` 已得：${got.map(m=>m.d).join('、')}`:'') + (nx?`｜下一 ★${nx.n}：${nx.d}`:'｜已全數精通');
+  }).join('<br>');
   $('cReroll').textContent='◎ '+rerollCost();
   $('bReroll').disabled = S.gold<rerollCost();
 }
@@ -808,9 +885,16 @@ function renderCards(){
     return `<div class="sec" style="color:${c.color}">${c.full}</div><div class="grid5">`+
       TITLES[k].map((t,i)=>{ const lv=cardLv(k,i+1);
         const art = ARTS.find(a=>a.s===k && a.t===i+1), tc=TIER_COL[i];
-        return `<div class="mc ${lv?'':'off'}" style="border-color:${tc}"><span style="color:${tc};font-weight:800">${TIER_NAME[i]}</span><b>${t}</b>${lv?`Lv ${lv}・攻+${12*lv}%`:'未獲得'}<br><span style="font-size:10px;opacity:.75">${i===0?'武學':'解鎖'}：${art.n}</span></div>`;
+        return `<div class="mc ${lv?'':'semi'}" data-cd="${k},${i}" style="border-color:${tc}"><span style="color:${tc};font-weight:800">${TIER_NAME[i]}</span><b>${t}</b><span style="color:#ffd84a">技：${INNATE[k][i].n}</span><br>${lv?`Lv ${lv}・攻+${12*lv}%`:'未獲得'}<br><span style="font-size:10px;opacity:.75">${i===0?'武學':'解鎖'}：${art.n}</span></div>`;
       }).join('')+'</div>';
   }).join('');
+  document.querySelectorAll('[data-cd]').forEach(el=>el.onclick=()=>{
+    const [k,i]=el.dataset.cd.split(','), o=INNATE[k][+i], lv=cardLv(k,+i+1), art=ARTS.find(a=>a.s===k && a.t===+i+1);
+    $('cardDetail').innerHTML = `<b style="color:${TIER_COL[i]}">${TIER_NAME[i]}・${TITLES[k][i]}</b>（${SCHOOLS[k].full}）<br>
+      天生技能「${o.n}」：${innDesc(o)}<br>${i==0?'一階武學':'解鎖武學'}：${art.n}（${art.d(1)}）<br>
+      ${lv?`卡牌 Lv ${lv}：上場攻擊 +${12*lv}%`:'尚未取得卡牌（天生技能照樣生效，卡牌提供攻擊加成與解鎖武學）'}`;
+    $('cardDetail').style.display='block';
+  });
 }
 function renderEquip(){
   $('equipList').innerHTML = Object.keys(SLOT_NAME).map(slot=>{
