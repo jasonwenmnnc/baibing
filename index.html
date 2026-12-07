@@ -29,6 +29,31 @@ html,body{height:100%;background:#15110d;color:#f3e6cc;font-family:"PingFang TC"
 .card .st{font-size:13px;letter-spacing:1px;color:#b7791f}
 .schools{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;width:100%;margin-bottom:14px;font-size:13px}
 .schools div{background:#2b2218;border-radius:8px;padding:6px}
+.wheelWrap{position:relative;width:280px;height:280px;margin:6px auto 12px;flex:none}
+.wheel{width:100%;height:100%;border-radius:50%;border:6px solid #d99a2b;box-shadow:0 0 24px #d99a2b66;position:relative;transition:transform 4s cubic-bezier(.17,.67,.12,1)}
+.wl{position:absolute;left:50%;top:0;width:74px;margin-left:-37px;height:50%;transform-origin:50% 100%;padding-top:14px;font-size:12px;font-weight:800;line-height:1.25;color:#2a1c0c}
+.wl.win{color:#c0392b;text-shadow:0 0 6px #fff,0 0 10px #ff0}
+.wl.win::before{content:'中';display:block;width:22px;height:22px;line-height:22px;margin:-6px auto 2px;border-radius:50%;background:#e0443a;color:#fff;text-shadow:none;font-size:12px}
+.pointer{position:absolute;top:-12px;left:50%;margin-left:-14px;border-left:14px solid transparent;border-right:14px solid transparent;border-top:28px solid #e0443a;z-index:2;filter:drop-shadow(0 2px 2px #000)}
+#wheelRes{min-height:44px;font-size:14px;line-height:1.6;margin-bottom:10px;color:#ffd77a}
+.lobbyBtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:340px;margin:10px 0}
+.lobbyBtns .btn{padding:14px 4px}
+.coinTag{display:inline-block;background:#3a2c18;border:1px solid #d99a2b;border-radius:20px;padding:4px 14px;font-weight:800;color:#ffd84a;margin-bottom:6px}
+.ov.top{justify-content:flex-start}
+.ov.top,#ovLobby{background:radial-gradient(circle at 50% 20%,#3a2a1c,#15110d 70%)}
+.sec{width:100%;text-align:left;font-weight:800;margin:10px 0 6px;color:#ffd77a;font-size:14px}
+.grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;width:100%}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%}
+.mc{background:#2b2218;border:2px solid #4a3a28;border-radius:8px;padding:6px 2px;font-size:11px;line-height:1.35;position:relative;min-height:62px}
+.mc b{display:block;font-size:12.5px}
+.mc.off{opacity:.35;filter:grayscale(1)}
+.mc.eq{box-shadow:0 0 0 2px #ffd84a inset;background:#3d3019}
+.mc .tag{position:absolute;top:-6px;right:-4px;background:#e0443a;color:#fff;font-size:9.5px;border-radius:6px;padding:0 4px;font-weight:800}
+.mc .tag.up{background:#3f9c80}
+.mc .tag.mx{background:#666}
+.gbox{background:#2b2218;border-radius:12px;padding:12px;width:100%;margin-bottom:10px}
+.gbox .row{display:flex;gap:8px;margin-top:8px}
+.btnBack{position:sticky;bottom:0;margin-top:14px;flex:none;width:200px}
 .help{font-size:13.5px;text-align:left;line-height:1.7;max-width:360px;margin-bottom:16px;opacity:.9}
 </style>
 </head>
@@ -36,35 +61,86 @@ html,body{height:100%;background:#15110d;color:#f3e6cc;font-family:"PingFang TC"
 <div id="app">
   <canvas id="cv"></canvas>
   <div id="bar">
-    <button class="btn alt" id="bLearn">修習武學<small id="cLearn">100</small></button>
-    <button class="btn" id="bRecruit">招募兵家<small id="cRecruit">50</small></button>
+    <button class="btn alt" id="bLearn">修習武學<small id="cLearn">60</small></button>
+    <button class="btn" id="bRecruit">招募兵家<small id="cRecruit">30</small></button>
   </div>
 
-  <div class="ov show" id="ovStart">
+  <div class="ov show" id="ovLobby">
     <h2>百兵守城</h2>
-    <p>六大兵器流派，同守一座孤城</p>
+    <p style="margin-bottom:8px">六大兵器流派，同守一座孤城</p>
+    <div class="coinTag" id="lobbyCoin">COIN 0</div>
+    <div style="font-size:13px;opacity:.75" id="lobbyBest"></div>
+    <div class="lobbyBtns">
+      <button class="btn" style="grid-column:1/3;font-size:20px" id="bStart">開始守城</button>
+      <button class="btn alt" id="bGacha">抽獎閣</button>
+      <button class="btn alt" id="bCardsV">名俠卡牌</button>
+      <button class="btn alt" id="bEquipV">神兵裝備</button>
+      <button class="btn alt" id="bHelp">玩法說明</button>
+    </div>
+    <div style="font-size:12px;opacity:.6">每守住一波得 2 COIN，可在抽獎閣抽卡牌或裝備</div>
+  </div>
+
+  <div class="ov top" id="ovHelp">
+    <h2>玩法說明</h2>
     <div class="help">
       ・<b>招募兵家</b>：花銅錢在空格放一名隨機流派的兵家<br>
       ・<b>合成</b>：把同流派、同階的兵家拖到一起 → 升一階（最高 5 階）<br>
       ・<b>拖曳</b>：也可以移動或互換位置<br>
       ・<b>修習武學</b>：三選一，強化某一流派（可重複升星）<br>
-      ・敵人碰到城牆會扣城牆耐久，撐過 10 波打倒頭目即過關
+      ・每擊倒一名敵人得 3 銅錢；第 5、10 波出現小頭目，擊倒可轉<b>頭目寶輪</b><br>
+      ・每守住一波得 <b>2 COIN</b>（永久保存），在抽獎閣抽<b>名俠卡牌</b>與<b>神兵裝備</b><br>
+      ・名俠卡牌：抽到重複即升級，該名俠上場時攻擊提升（稱號變金色）<br>
+      ・神兵裝備：兵刃、護甲、飾物各裝一件，重複抽到即升級
     </div>
     <div class="schools" id="schoolList"></div>
-    <button class="btn" style="flex:none;width:200px" id="bStart">開始守城</button>
+    <button class="btn btnBack" data-back>返回</button>
+  </div>
+
+  <div class="ov top" id="ovCards">
+    <h2>名俠卡牌</h2>
+    <p>每級使該名俠上場時攻擊 +12%（最高 10 級）</p>
+    <div id="cardList" style="width:100%"></div>
+    <button class="btn btnBack" data-back>返回</button>
+  </div>
+
+  <div class="ov top" id="ovEquip">
+    <h2>神兵裝備</h2>
+    <p>點選已擁有的裝備來穿上／卸下（最高 10 級）</p>
+    <div id="equipList" style="width:100%"></div>
+    <button class="btn btnBack" data-back>返回</button>
+  </div>
+
+  <div class="ov top" id="ovGacha">
+    <h2>抽獎閣</h2>
+    <div class="coinTag" id="gachaCoin">COIN 0</div>
+    <div class="gbox"><b style="color:#ffd77a">名俠卡牌池</b><div style="font-size:12px;opacity:.7">階級越高越稀有・重複即升級</div>
+      <div class="row"><button class="btn alt" data-pull="card" data-n="1">單抽<small>1 COIN</small></button><button class="btn" data-pull="card" data-n="10">十連抽<small>10 COIN</small></button></div></div>
+    <div class="gbox"><b style="color:#ffd77a">神兵裝備池</b><div style="font-size:12px;opacity:.7">凡品 55%・良品 33%・稀世 12%</div>
+      <div class="row"><button class="btn alt" data-pull="equip" data-n="1">單抽<small>1 COIN</small></button><button class="btn" data-pull="equip" data-n="10">十連抽<small>10 COIN</small></button></div></div>
+    <div id="gachaRes" class="grid5" style="margin-top:4px"></div>
+    <button class="btn btnBack" data-back>返回</button>
+  </div>
+
+  <div class="ov" id="ovWheel">
+    <h2>頭目寶輪</h2>
+    <p id="wheelTip" style="margin-bottom:16px">至少中一項；運氣好會中 2 項、4 項，甚至全中！</p>
+    <div class="wheelWrap"><div class="pointer"></div><div class="wheel" id="wheel"></div></div>
+    <div id="wheelRes"></div>
+    <button class="btn" style="flex:none;width:200px" id="bSpin">轉動輪盤</button>
   </div>
 
   <div class="ov" id="ovLearn">
     <h2>修習武學</h2>
     <p>選一門武學學習或升星（只對該流派生效）</p>
     <div class="cards" id="cards"></div>
-    <button class="btn alt" style="flex:none;width:200px" id="bReroll">重新抽選<small id="cReroll">30</small></button>
+    <button class="btn alt" style="flex:none;width:200px" id="bReroll">重新抽選<small id="cReroll">20</small></button>
   </div>
 
   <div class="ov" id="ovEnd">
     <h2 id="endTitle">城破</h2>
     <p id="endText"></p>
-    <button class="btn" style="flex:none;width:200px" id="bEnd">再戰一場</button>
+    <button class="btn" style="flex:none;width:200px;margin-bottom:10px" id="bEnd">再戰一場</button>
+    <button class="btn alt" style="flex:none;width:200px" id="bEnd2">返回大廳</button>
   </div>
 </div>
 
@@ -90,6 +166,43 @@ const TITLES = {
   poison:['藥童','蠱師','華佗','五毒教主','西毒'],
 };
 const title = h => TITLES[h.school][h.lvl-1];
+const TIER_W = [38,28,18,11,5];
+
+// ===================== 永久資料（COIN／卡牌／裝備） =====================
+const EQUIPS = [
+  {id:'w_bronze',slot:'weapon',r:0,n:'青銅匕',d:k=>`全體攻擊 +${3*k}%`},
+  {id:'w_sword', slot:'weapon',r:1,n:'秋水劍',school:'sword', d:k=>`劍宗攻擊 +${15*k}%`},
+  {id:'w_blade', slot:'weapon',r:1,n:'斷岳刀',school:'blade', d:k=>`刀門攻擊 +${15*k}%`},
+  {id:'w_spear', slot:'weapon',r:1,n:'梨花槍',school:'spear', d:k=>`槍營攻擊 +${15*k}%`},
+  {id:'w_bow',   slot:'weapon',r:1,n:'落日弓',school:'bow',   d:k=>`弓社攻擊 +${15*k}%`},
+  {id:'w_dart',  slot:'weapon',r:1,n:'柳葉鏢',school:'dart',  d:k=>`暗器堂攻擊 +${15*k}%`},
+  {id:'w_poison',slot:'weapon',r:1,n:'蛇牙匕',school:'poison',d:k=>`毒谷攻擊與毒傷 +${15*k}%`},
+  {id:'w_all',   slot:'weapon',r:2,n:'寒鐵令',d:k=>`全體攻擊 +${6*k}%`},
+  {id:'a_cloth', slot:'armor', r:0,n:'粗布甲',d:k=>`城牆耐久 +${8*k}%`},
+  {id:'a_iron',  slot:'armor', r:1,n:'鐵鱗甲',d:k=>`城牆耐久 +${15*k}%`},
+  {id:'a_gold',  slot:'armor', r:2,n:'金絲軟甲',d:k=>`城牆耐久 +${20*k}%，受傷 -${Math.min(50,4*k)}%`},
+  {id:'t_purse', slot:'trinket',r:0,n:'聚寶袋',d:k=>`開局銅錢 +${30*k}`},
+  {id:'t_charm', slot:'trinket',r:0,n:'招財符',d:k=>`每波結算銅錢 +${10*k}`},
+  {id:'t_eye',   slot:'trinket',r:1,n:'鷹眼佩',d:k=>`全體暴擊率 +${3*k}%`},
+  {id:'t_wind',  slot:'trinket',r:2,n:'疾風珮',d:k=>`全體攻速 +${5*k}%`},
+];
+const EQ_BY_ID = Object.fromEntries(EQUIPS.map(e=>[e.id,e]));
+const SLOT_NAME = {weapon:'兵刃',armor:'護甲',trinket:'飾物'};
+const RAR = [{n:'凡品',c:'#b8b0a0',w:55},{n:'良品',c:'#5bc0ff',w:33},{n:'稀世',c:'#ffb347',w:12}];
+const MAXLV = 10;
+const SAVE_KEY = 'bbsc_meta';
+let META = {coins:0, cards:{}, equips:{}, equipped:{weapon:null,armor:null,trinket:null}, best:0};
+try{ const m=JSON.parse(localStorage.getItem(SAVE_KEY)); if(m) META=Object.assign(META,m); META.best=Math.max(META.best||0, +localStorage.getItem('bbsc_best')||0); }catch(e){}
+function saveMeta(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(META)); }catch(e){} }
+const cardLv = (school,lvl) => META.cards[school+lvl]||0;
+const eqLv = id => META.equipped[EQ_BY_ID[id].slot]===id ? (META.equips[id]||0) : 0;
+function equipAtk(school){
+  let m = 0.03*eqLv('w_bronze') + 0.06*eqLv('w_all');
+  for(const e of EQUIPS) if(e.school===school) m += 0.15*eqLv(e.id);
+  return 1+m;
+}
+function addCoins(n){ META.coins+=n; S.coinsRun=(S.coinsRun||0)+n; saveMeta(); }
+function wRand(ws){ let t=ws.reduce((a,b)=>a+b,0), r=Math.random()*t; for(let i=0;i<ws.length;i++){ r-=ws[i]; if(r<0) return i; } return ws.length-1; }
 
 // 武學：每門最多 5 星
 const ARTS = [
@@ -137,11 +250,12 @@ window.addEventListener('resize', resize);
 let S;
 function newGame(){
   S = {
-    gold:150, wall:1000, wallMax:1000, chapter:1, wave:0, waveMax:10,
+    gold:150+30*eqLv('t_purse'), wall:0, wallMax:0, wallBase:Math.round(1000*(1+0.08*eqLv('a_cloth')+0.15*eqLv('a_iron')+0.20*eqLv('a_gold'))), chapter:1, wave:0, waveMax:10, cleared:0, wheelQ:0, coinsRun:0,
     grid:Array(COLS*ROWS).fill(null), enemies:[], projs:[], fx:[], texts:[], clouds:[],
     arts:{}, recruits:0, learns:0, rerolls:0,
     spawnQueue:[], spawnT:0, waveGap:2, banner:null, paused:false, speed:1, over:false, kills:0,
   };
+  S.wall = S.wallMax = S.wallBase;
   // 開局送兩名
   place(randSchool(),1); place(randSchool(),1);
   nextWaveSoon(1.5);
@@ -172,31 +286,31 @@ function startWave(){
     else if(S.wave>=3 && r<0.36) type='shield';
     q.push(type);
   }
-  if(S.wave===5) q.push('elite');
-  if(S.wave===S.waveMax) q.push('elite','boss');
+  if(S.wave===5) q.push('mini1');
+  if(S.wave===10) q.push('mini2');
   S.spawnQueue = q; S.spawnT = 0;
-  S.banner = {text: S.wave===S.waveMax ? '最終波・頭目來襲' : `第 ${S.wave} 波`, t:1.6};
+  S.banner = {text: S.wave%5===0 ? `第 ${S.wave} 波・小頭目來襲` : `第 ${S.wave} 波`, t:1.6};
 }
 const ETYPES = {
   grunt :{hp:40,  spd:22, r:13, ch:'賊', col:'#7a6a5a', gold:3,  hit:8},
   runner:{hp:28,  spd:44, r:11, ch:'快', col:'#6a7f8f', gold:3,  hit:6},
-  shield:{hp:110, spd:15, r:16, ch:'盾', col:'#5d5a70', gold:5,  hit:12},
-  elite :{hp:700, spd:13, r:22, ch:'將', col:'#8a3b2f', gold:40, hit:15, elite:true},
-  boss  :{hp:2400,spd:9,  r:30, ch:'魁', col:'#4a1b1b', gold:150,hit:25, elite:true, boss:true},
+  shield:{hp:110, spd:15, r:16, ch:'盾', col:'#5d5a70', gold:3,  hit:12},
+  mini1 :{hp:500, spd:13, r:24, ch:'將', col:'#8a3b2f', gold:0, hit:15, elite:true, boss:true, label:'小頭目・將'},
+  mini2 :{hp:700, spd:12, r:27, ch:'魁', col:'#4a1b1b', gold:0, hit:20, elite:true, boss:true, label:'小頭目・魁'},
 };
 function spawn(type){
   const t = ETYPES[type];
-  const mul = (1 + 0.28*(S.wave-1)) * Math.pow(1.9, S.chapter-1);
+  const mul = (t.elite ? 1 : (1 + 0.28*(S.wave-1))) * Math.pow(1.9, S.chapter-1);
   S.enemies.push({type, x:30+Math.random()*(W-60), y:FIELD_TOP-20, hp:t.hp*mul, maxHp:t.hp*mul,
     spd:t.spd*(0.9+Math.random()*0.2), r:t.r, ch:t.ch, col:t.col, gold:t.gold, hitDps:t.hit*Math.pow(1.4,S.chapter-1),
-    elite:!!t.elite, boss:!!t.boss, poison:0, poisonT:0, flash:0, kb:0, dead:false});
+    elite:!!t.elite, boss:!!t.boss, label:t.label, poison:0, poisonT:0, flash:0, kb:0, dead:false});
 }
 
 // ===================== 戰鬥 =====================
 function heroStats(h){
   const sc = SCHOOLS[h.school], s=h.school;
-  let atk = sc.dmg * Math.pow(1.85, h.lvl-1) * (1 + 0.04*schoolStars(s));
-  let cd = sc.cd;
+  let atk = sc.dmg * Math.pow(1.85, h.lvl-1) * (1 + 0.04*schoolStars(s)) * (1 + 0.12*cardLv(s,h.lvl)) * equipAtk(s);
+  let cd = sc.cd / (1 + 0.05*eqLv('t_wind'));
   if(s==='sword'){ atk*=1+.15*star('sw_atk'); cd/=1+.12*star('sw_spd'); }
   if(s==='blade'){ atk*=1+.20*star('bl_atk'); }
   if(s==='spear'){ atk*=1+.18*star('sp_atk'); }
@@ -216,14 +330,14 @@ function randomEnemy(){
 function damage(e, dmg, school, opt={}){
   if(e.dead) return;
   let crit=false;
-  let critRate = 0.05 + (school==='bow' ? 0.15 + 0.08*star('bw_crit') : 0);
+  let critRate = 0.05 + 0.03*eqLv('t_eye') + (school==='bow' ? 0.15 + 0.08*star('bw_crit') : 0);
   let critMul = 1.8 + (school==='bow' ? 0.35*star('bw_cdmg') : 0);
   if(!opt.noCrit && Math.random()<critRate){ dmg*=critMul; crit=true; }
   if(e.poisonT>0) dmg *= 1 + 0.08*star('po_frail');
   if(school==='blade' && e.elite) dmg *= 1 + 0.25*star('bl_boss');
   e.hp -= dmg; e.flash = 0.08;
   S.texts.push({x:e.x+(Math.random()*16-8), y:e.y-e.r, v:Math.round(dmg), t:0.7, col: opt.dot?'#4be3a0':(crit?'#ffdb4d':'#fff'), big:crit});
-  if(e.hp<=0){ e.dead=true; S.gold+=e.gold; S.kills++; burst(e.x,e.y,e.col,10); if(e.boss) burst(e.x,e.y,'#ffd84a',30); }
+  if(e.hp<=0){ e.dead=true; S.gold+=e.gold; S.kills++; burst(e.x,e.y,e.col,10); if(e.boss){ burst(e.x,e.y,'#ffd84a',30); S.wheelQ++; } }
 }
 function applyPoison(e, dps, dur){
   e.poison = Math.max(e.poison, dps * (1+0.30*star('po_dot')));
@@ -274,15 +388,20 @@ function spearThrust(o, ang, dmg){
 
 function update(dt){
   if(S.paused || S.over) return;
+  if(S.wheelQ>0){ openWheel(); return; }
   // 波次
   if(S.banner){ S.banner.t-=dt; if(S.banner.t<=0) S.banner=null; }
   if(S.spawnQueue.length){
     S.spawnT -= dt;
     if(S.spawnT<=0){ spawn(S.spawnQueue.shift()); S.spawnT = Math.max(0.35, 1.2 - S.wave*0.06); }
   } else if(!S.enemies.length){
+    if(S.wave>0 && S.cleared<S.wave){
+      S.cleared=S.wave; S.gold += 15 + S.wave*2 + 10*eqLv('t_charm'); addCoins(2);
+      S.texts.push({x:W/2,y:WALL_Y-60,v:`守住第 ${S.wave} 波・COIN +2`,t:1.4,col:'#ffd84a',big:true});
+    }
     if(S.wave>=S.waveMax){ chapterClear(); return; }
     S.waveGap -= dt;
-    if(S.waveGap<=0){ if(S.wave>0) S.gold += 20 + S.wave*3; startWave(); S.waveGap = 2.5; }
+    if(S.waveGap<=0){ startWave(); S.waveGap = 2.5; }
   }
   // 兵家
   S.grid.forEach((h,i)=>{
@@ -303,7 +422,7 @@ function update(dt){
     }
     const slow = e.poisonT>0 ? Math.max(0.3, 1-0.08*star('po_slow')) : 1;
     if(e.y < WALL_Y - e.r){ e.y += e.spd*slow*dt; }
-    else { e.y = WALL_Y - e.r; S.wall -= e.hitDps*dt; e.atkT=(e.atkT||0)+dt; if(e.atkT>0.6){ e.atkT=0; S.fx.push({k:'hit',x:e.x,y:WALL_Y,t:0.2}); } }
+    else { e.y = WALL_Y - e.r; S.wall -= e.hitDps*dt*(1-Math.min(0.5,0.04*eqLv('a_gold'))); e.atkT=(e.atkT||0)+dt; if(e.atkT>0.6){ e.atkT=0; S.fx.push({k:'hit',x:e.x,y:WALL_Y,t:0.2}); } }
   }
   S.enemies = S.enemies.filter(e=>!e.dead);
   if(S.wall<=0){ S.wall=0; gameOver(); return; }
@@ -349,17 +468,19 @@ function update(dt){
   updateButtons();
 }
 function poisonBurst(p){
+  const pm = (1+0.15*eqLv('w_poison'))*(1+0.12*cardLv('poison',p.lvl));
   const r = 42*(1+0.15*star('po_area'));
-  for(const e of S.enemies) if(Math.hypot(e.x-p.x,e.y-p.y)<r+e.r){ damage(e,p.dmg,'poison'); applyPoison(e, 6*p.lvl*Math.pow(1.4,p.lvl-1), 3); }
-  S.clouds.push({x:p.x,y:p.y,r,t:2+0.4*star('po_area'),tick:0.4,dps:4*p.lvl*Math.pow(1.4,p.lvl-1),maxT:2+0.4*star('po_area')});
+  for(const e of S.enemies) if(Math.hypot(e.x-p.x,e.y-p.y)<r+e.r){ damage(e,p.dmg,'poison'); applyPoison(e, 6*p.lvl*Math.pow(1.4,p.lvl-1)*pm, 3); }
+  S.clouds.push({x:p.x,y:p.y,r,t:2+0.4*star('po_area'),tick:0.4,dps:4*p.lvl*Math.pow(1.4,p.lvl-1)*pm,maxT:2+0.4*star('po_area')});
 }
 
 function chapterClear(){
   S.over=true;
   show('ovEnd'); endTitle.textContent=`第 ${S.chapter} 章 守住了！`;
-  endText.innerHTML=`擊退 ${S.kills} 名敵人<br>兵家與武學保留，下一章敵人更強`;
+  endText.innerHTML=`擊退 ${S.kills} 名敵人・本局 COIN +${S.coinsRun}<br>兵家與武學保留，下一章敵人更強`;
+  bEnd2.textContent='返回大廳（結束本局）';
   bEnd.textContent='進入下一章'; bEnd.onclick=()=>{
-    S.chapter++; S.wave=0; S.wall=S.wallMax=Math.round(S.wallMax*1.25); S.over=false; S.gold+=100; S.enemies=[]; S.projs=[]; S.clouds=[];
+    S.chapter++; S.wave=0; S.cleared=0; S.wall=S.wallMax=Math.round(S.wallBase*Math.pow(1.25,S.chapter-1)); S.over=false; S.gold+=100; S.enemies=[]; S.projs=[]; S.clouds=[];
     saveBest(); hide('ovEnd'); nextWaveSoon(2);
   };
   saveBest();
@@ -367,11 +488,11 @@ function chapterClear(){
 function gameOver(){
   S.over=true; saveBest();
   show('ovEnd'); endTitle.textContent='城破';
-  endText.innerHTML=`止步第 ${S.chapter} 章 第 ${S.wave} 波・擊退 ${S.kills} 名敵人<br>最佳紀錄：第 ${Math.max(1,getBest(),S.chapter)} 章`;
+  endText.innerHTML=`止步第 ${S.chapter} 章 第 ${S.wave} 波・擊退 ${S.kills} 名敵人<br>本局 COIN +${S.coinsRun}・最佳紀錄：第 ${Math.max(1,META.best)} 章`;
+  bEnd2.textContent='返回大廳';
   bEnd.textContent='再戰一場'; bEnd.onclick=()=>{ hide('ovEnd'); newGame(); };
 }
-function getBest(){ try{ return +localStorage.getItem('bbsc_best')||0; }catch(e){ return 0; } }
-function saveBest(){ try{ if(S.chapter>getBest()) localStorage.setItem('bbsc_best',S.chapter); }catch(e){} }
+function saveBest(){ if(S.chapter>META.best){ META.best=S.chapter; saveMeta(); } }
 
 // ===================== 繪圖 =====================
 function rr(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
@@ -397,6 +518,7 @@ function draw(){
   }
   // 敵人
   for(const e of S.enemies){
+    if(e.dead) continue;
     ctx.save(); ctx.translate(e.x,e.y);
     ctx.fillStyle='rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(0,e.r*0.9,e.r,e.r*0.35,0,0,7); ctx.fill();
     ctx.fillStyle = e.flash>0 ? '#fff' : e.col;
@@ -410,11 +532,11 @@ function draw(){
     ctx.restore();
   }
   // 頭目血條
-  const boss = S.enemies.find(e=>e.boss||e.elite);
+  const boss = S.enemies.find(e=>!e.dead&&(e.boss||e.elite));
   if(boss){
     ctx.fillStyle='#000a'; rr(60,FIELD_TOP-24,W-120,12,6); ctx.fill();
-    ctx.fillStyle=boss.boss?'#c0392b':'#d9822b'; rr(60,FIELD_TOP-24,(W-120)*Math.max(0,boss.hp/boss.maxHp),12,6); ctx.fill();
-    ctx.fillStyle='#fff'; ctx.font='bold 10px sans-serif'; ctx.textAlign='center'; ctx.fillText(boss.boss?'頭目・魁':'精英・將',W/2,FIELD_TOP-15);
+    ctx.fillStyle='#c0392b'; rr(60,FIELD_TOP-24,(W-120)*Math.max(0,boss.hp/boss.maxHp),12,6); ctx.fill();
+    ctx.fillStyle='#fff'; ctx.font='bold 10px sans-serif'; ctx.textAlign='center'; ctx.fillText(boss.label||'頭目',W/2,FIELD_TOP-15);
   }
   // 投射物
   for(const p of S.projs){
@@ -500,7 +622,7 @@ function drawHero(h,x,y,sc=1,alpha=1){
   ctx.fillStyle='#1f1710'; rr(-28,-26,56,52,10); ctx.fill(); ctx.shadowBlur=0;
   ctx.strokeStyle=c.color; ctx.lineWidth=2.5; rr(-28,-26,56,52,10); ctx.stroke();
   ctx.fillStyle=c.color; ctx.font='bold 26px serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(c.name,0,-7);
-  const tt=TITLES[h.school][h.lvl-1]; ctx.fillStyle='#f3e6cc'; ctx.font=`bold ${tt.length>3?9.5:11}px sans-serif`; ctx.fillText(tt,0,14);
+  const tt=TITLES[h.school][h.lvl-1]; ctx.fillStyle=cardLv(h.school,h.lvl)?'#ffd84a':'#f3e6cc'; ctx.font=`bold ${tt.length>3?9.5:11}px sans-serif`; ctx.fillText(tt,0,14);
   // 階級點
   for(let k=0;k<h.lvl;k++){ ctx.fillStyle='#ffd84a'; ctx.beginPath(); ctx.arc(-((h.lvl-1)*6)/2+k*6,-21,2,0,7); ctx.fill(); }
   ctx.restore(); ctx.textBaseline='alphabetic';
@@ -538,8 +660,8 @@ cv.addEventListener('pointercancel',()=>{drag=null;hoverCell=-1;});
 
 // ===================== 按鈕 / 介面 =====================
 const $=id=>document.getElementById(id);
-const bLearn=$('bLearn'), bRecruit=$('bRecruit'), endTitle=$('endTitle'), endText=$('endText'), bEnd=$('bEnd');
-const recruitCost=()=>50+S.recruits*12, learnCost=()=>100+S.learns*70, rerollCost=()=>30+S.rerolls*10;
+const bLearn=$('bLearn'), bRecruit=$('bRecruit'), endTitle=$('endTitle'), endText=$('endText'), bEnd=$('bEnd'), bEnd2=$('bEnd2');
+const recruitCost=()=>30+S.recruits*8, learnCost=()=>60+S.learns*45, rerollCost=()=>20+S.rerolls*10;
 function updateButtons(){
   $('cRecruit').textContent='◎ '+recruitCost(); $('cLearn').textContent='◎ '+learnCost();
   bRecruit.disabled = S.gold<recruitCost() || S.grid.every(g=>g);
@@ -586,10 +708,124 @@ function hide(id){ $(id).classList.remove('show'); }
 function anyOverlay(){ return document.querySelector('.ov.show'); }
 
 $('schoolList').innerHTML = SKEYS.map(k=>`<div><b style="color:${SCHOOLS[k].color}">${SCHOOLS[k].full}</b><br><span style="opacity:.75">${SCHOOLS[k].desc}</span><br><span style="font-size:11px;opacity:.6">${TITLES[k].join('→')}</span></div>`).join('');
-$('bStart').onclick=()=>{ hide('ovStart'); S.paused=false; };
+// ===================== 大廳 =====================
+let curView='ovLobby';
+function go(id){ document.querySelectorAll('.ov').forEach(o=>o.classList.remove('show')); show(id); curView=id;
+  if(id==='ovLobby') refreshLobby(); if(id==='ovCards') renderCards(); if(id==='ovEquip') renderEquip(); if(id==='ovGacha') refreshGacha(); }
+function refreshLobby(){ $('lobbyCoin').textContent='COIN '+META.coins; $('lobbyBest').textContent = META.best ? `最佳紀錄：第 ${META.best} 章` : '尚無紀錄'; }
+document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>go('ovLobby'));
+$('bStart').onclick=()=>{ newGame(); document.querySelectorAll('.ov').forEach(o=>o.classList.remove('show')); curView=null; S.paused=false; };
+$('bHelp').onclick=()=>go('ovHelp');
+$('bCardsV').onclick=()=>go('ovCards');
+$('bEquipV').onclick=()=>go('ovEquip');
+$('bGacha').onclick=()=>{ $('gachaRes').innerHTML=''; go('ovGacha'); };
+bEnd2.onclick=()=>{ S.over=true; go('ovLobby'); };
+
+function renderCards(){
+  $('cardList').innerHTML = SKEYS.map(k=>{
+    const c=SCHOOLS[k];
+    return `<div class="sec" style="color:${c.color}">${c.full}</div><div class="grid5">`+
+      TITLES[k].map((t,i)=>{ const lv=cardLv(k,i+1);
+        return `<div class="mc ${lv?'':'off'}" style="border-color:${lv?c.color:'#4a3a28'}"><span style="color:#ffd84a">${'★'.repeat(i+1)}</span><b>${t}</b>${lv?`Lv ${lv}<br><span style="opacity:.7">攻擊+${12*lv}%</span>`:'未獲得'}</div>`;
+      }).join('')+'</div>';
+  }).join('');
+}
+function renderEquip(){
+  $('equipList').innerHTML = Object.keys(SLOT_NAME).map(slot=>{
+    const items=EQUIPS.filter(e=>e.slot===slot);
+    return `<div class="sec">${SLOT_NAME[slot]}</div><div class="grid3">`+items.map(e=>{
+      const lv=META.equips[e.id]||0, on=META.equipped[slot]===e.id, rr=RAR[e.r];
+      return `<div class="mc ${lv?'':'off'} ${on?'eq':''}" data-eq="${e.id}" style="border-color:${rr.c}">
+        ${on?'<span class="tag up">裝備中</span>':''}<span style="color:${rr.c}">${rr.n}</span><b>${e.n}</b>${lv?`Lv ${lv}<br>`:'未獲得<br>'}<span style="opacity:.75">${e.d(Math.max(1,lv))}</span></div>`;
+    }).join('')+'</div>';
+  }).join('');
+  document.querySelectorAll('[data-eq]').forEach(el=>el.onclick=()=>{
+    const e=EQ_BY_ID[el.dataset.eq]; if(!META.equips[e.id]) return;
+    META.equipped[e.slot] = META.equipped[e.slot]===e.id ? null : e.id; saveMeta(); renderEquip();
+  });
+}
+
+// ===================== 抽獎閣 =====================
+function refreshGacha(){
+  $('gachaCoin').textContent='COIN '+META.coins;
+  document.querySelectorAll('[data-pull]').forEach(b=>b.disabled = META.coins < +b.dataset.n);
+}
+function pullCard(){
+  const tier=wRand(TIER_W)+1, school=randSchool(), key=school+tier, lv=META.cards[key]||0;
+  if(lv<MAXLV) META.cards[key]=lv+1;
+  return {name:TITLES[school][tier-1], sub:'★'.repeat(tier), col:SCHOOLS[school].color, lv:Math.min(MAXLV,lv+1), isNew:!lv, maxed:lv>=MAXLV};
+}
+function pullEquip(){
+  const r=wRand(RAR.map(x=>x.w)), pool=EQUIPS.filter(e=>e.r===r), e=pool[Math.floor(Math.random()*pool.length)], lv=META.equips[e.id]||0;
+  if(lv<MAXLV) META.equips[e.id]=lv+1;
+  if(!lv && !META.equipped[e.slot]) META.equipped[e.slot]=e.id; // 該欄位空著就自動穿上
+  return {name:e.n, sub:RAR[r].n, col:RAR[r].c, lv:Math.min(MAXLV,lv+1), isNew:!lv, maxed:lv>=MAXLV};
+}
+document.querySelectorAll('[data-pull]').forEach(b=>b.onclick=()=>{
+  const n=+b.dataset.n; if(META.coins<n) return;
+  META.coins-=n;
+  const res=[]; for(let i=0;i<n;i++) res.push(b.dataset.pull==='card'?pullCard():pullEquip());
+  saveMeta();
+  $('gachaRes').innerHTML = res.map(r=>`<div class="mc" style="border-color:${r.col}">
+    ${r.isNew?'<span class="tag">NEW</span>':r.maxed?'<span class="tag mx">已滿</span>':'<span class="tag up">升級</span>'}
+    <span style="color:${r.col};font-size:10px">${r.sub}</span><b>${r.name}</b>Lv ${r.lv}</div>`).join('');
+  refreshGacha();
+});
+
+// ===================== 頭目寶輪 =====================
+let wheelRot=0, wheelSegs=[], wheelWins=[], wheelState='idle';
+function openWheel(){
+  S.paused=true; S.wheelQ--;
+  const owned=new Set(S.grid.filter(Boolean).map(h=>h.school));
+  const pool=ARTS.filter(a=>star(a.id)<MAXSTAR), weighted=pool.flatMap(a=>owned.has(a.s)?[a,a,a]:[a]);
+  const arts=[]; let guard=0;
+  while(arts.length<4 && arts.length<pool.length && guard++<200){ const a=weighted[Math.floor(Math.random()*weighted.length)]; if(!arts.includes(a)) arts.push(a); }
+  const mul=1+0.5*(S.chapter-1);
+  const golds=[100,150,200,300].map(g=>Math.round(g*mul/10)*10);
+  wheelSegs=[];
+  for(let i=0;i<4;i++){
+    wheelSegs.push(arts[i] ? {k:'art',a:arts[i]} : {k:'gold',g:golds[i]+50});
+    wheelSegs.push({k:'gold',g:golds[i]});
+  }
+  const cols=wheelSegs.map((sg,i)=> sg.k==='art' ? (i%4===0?'#efe3c8':'#e3d3b0') : (i%4===1?'#f5c96a':'#e8b24a'));
+  const wh=$('wheel');
+  wh.style.background=`conic-gradient(${cols.map((c,i)=>`${c} ${i*45}deg ${(i+1)*45}deg`).join(',')})`;
+  wh.innerHTML = wheelSegs.map((sg,i)=>`<div class="wl" style="transform:rotate(${i*45+22.5}deg)">${
+    sg.k==='art' ? `<span style="color:${SCHOOLS[sg.a.s].color};text-shadow:0 0 2px #000">${SCHOOLS[sg.a.s].name}</span><br>${sg.a.n}` : `銅錢<br>◎${sg.g}`}</div>`).join('');
+  $('wheelRes').innerHTML=''; $('wheelTip').textContent='至少中一項；運氣好會中 2 項、4 項，甚至全中！';
+  $('bSpin').textContent='轉動輪盤'; $('bSpin').disabled=false; wheelState='idle';
+  show('ovWheel');
+}
+$('bSpin').onclick=()=>{
+  if(wheelState==='idle'){
+    const r=Math.random(), n = r<0.015?8 : r<0.07?4 : r<0.27?2 : 1;
+    const idx=[0,1,2,3,4,5,6,7].sort(()=>Math.random()-0.5);
+    wheelWins=idx.slice(0,n);
+    const w=wheelWins[0], jitter=(Math.random()-0.5)*30;
+    wheelRot = wheelRot - (wheelRot%360) + 360*6 + (360-(w*45+22.5)) + jitter;
+    $('wheel').style.transform=`rotate(${wheelRot}deg)`;
+    wheelState='spinning'; $('bSpin').disabled=true;
+    setTimeout(()=>{
+      const labels=document.querySelectorAll('#wheel .wl');
+      wheelWins.forEach((i,k)=>setTimeout(()=>labels[i].classList.add('win'),k*180));
+      $('wheelTip').textContent = n===8?'天降鴻運・八項全中！': n===4?'大吉・連中四項！': n===2?'雙喜臨門・連中兩項！':'抽中一項';
+      $('wheelRes').innerHTML = wheelWins.map(i=>{ const sg=wheelSegs[i]; return sg.k==='art' ? `${SCHOOLS[sg.a.s].full}・${sg.a.n} +1 星` : `銅錢 +${sg.g}`; }).join('<br>');
+      wheelState='done'; $('bSpin').textContent='領取獎勵'; $('bSpin').disabled=false;
+    },4100);
+  } else if(wheelState==='done'){
+    for(const i of wheelWins){
+      const sg=wheelSegs[i];
+      if(sg.k==='art'){ if(star(sg.a.id)<MAXSTAR) S.arts[sg.a.id]=star(sg.a.id)+1; else S.gold+=100; }
+      else S.gold+=sg.g;
+    }
+    wheelState='idle'; hide('ovWheel'); S.paused = S.wheelQ>0 ? true : false; if(S.wheelQ>0) openWheel(); updateButtons();
+  }
+};
+
 
 // ===================== 主迴圈 =====================
-resize(); newGame(); S.paused=true;
+resize(); newGame(); S.paused=true; refreshLobby();
+if(location.hash==='#dev') window.__S=()=>S;
 let last=performance.now();
 function loop(now){
   let dt=Math.min(0.05,(now-last)/1000); last=now;
