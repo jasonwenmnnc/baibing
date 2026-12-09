@@ -62,11 +62,95 @@ html,body{height:100%;background:#15110d;color:#f3e6cc;font-family:"PingFang TC"
 .ib .t{font-weight:800;font-size:14.5px;margin-bottom:2px}
 .ib .s{opacity:.8;font-size:12.5px}
 .help{font-size:13.5px;text-align:left;line-height:1.7;max-width:360px;margin-bottom:16px;opacity:.9}
+
+#ovColl{padding:0;overflow:hidden;justify-content:flex-start;text-align:left;background:radial-gradient(circle at 50% 8%,#3a2a1c,#15110d 75%)}
+#collBody{flex:1;min-height:0;width:100%;overflow-y:auto;padding:12px 12px 18px;touch-action:pan-y}
+.tabbar{flex:none;width:100%;display:flex;gap:8px;align-items:center;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#1c1610;border-top:2px solid #5a4329}
+.tb{flex:1;padding:9px 0;font-size:18px;font-weight:800;letter-spacing:4px;border-radius:6px;border:3px solid #2a241e;background:#6f6a63;color:#2a241e;font-family:inherit;box-shadow:inset 0 0 0 2px #8d877f}
+.tb.on{background:#f5c95a;box-shadow:inset 0 0 0 2px #ffe39a;color:#2a1c0c}
+.tback{flex:none;width:46px;height:46px;border-radius:50%;border:3px solid #555;background:#111;color:#fff;font-size:22px;font-family:inherit}
+.ctitle{text-align:center;font-size:23px;letter-spacing:8px;color:#f3e6cc;font-weight:800;margin:2px 0}
+.chint{text-align:center;font-size:12.5px;color:#ffc25a;margin-bottom:8px}
+.hgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.hcw{position:relative;cursor:pointer}
+.hc{position:relative;aspect-ratio:3/4;border:3px solid;border-radius:6px;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--sc) 45%,#1b1712),#15110d 85%);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 0 #000}
+.hc .nm{writing-mode:vertical-rl;font-weight:900;font-size:15px;letter-spacing:1px;text-shadow:0 1px 2px #000,0 0 4px #000}
+.hc.no{filter:grayscale(1) brightness(.55)}
+.hc .sb,.et .sb{position:absolute;width:20px;height:20px;border-radius:50%;font-size:11px;font-weight:900;color:#1a120c;display:flex;align-items:center;justify-content:center;border:2px solid #f3e6cc}
+.hc .sb{left:-6px;top:-6px}
+.hc .lvb{position:absolute;left:-5px;bottom:-5px;min-width:20px;height:20px;padding:0 3px;border-radius:6px;background:#1a1a1a;border:2px solid #aaa;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;color:#fff}
+.hc.big{width:104px;flex:none}
+.hc.big .nm{font-size:23px}
+.rdot{position:absolute;right:-3px;top:-3px;width:11px;height:11px;border-radius:50%;background:#ff3b30;border:2px solid #fff}
+.pbx{display:flex;align-items:center;gap:3px;font-size:10px;margin-top:6px;height:12px;justify-content:center}
+.pbar{flex:1;height:7px;background:#000;border:1px solid #555;border-radius:4px;overflow:hidden}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,#4cd964,#9be36b)}
+.popw{position:absolute;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;z-index:10;padding:12px 10px}
+.popw.show{display:flex}
+.pop{width:100%;max-width:400px;max-height:100%;display:flex;flex-direction:column;background:#2e2924;border:3px solid #141210;border-radius:4px;box-shadow:0 12px 40px #000;overflow:hidden;text-align:left}
+.pop .ph{position:relative;flex:none;text-align:center;padding:9px;background:#3d362e;border-bottom:2px solid #141210;font-size:21px;letter-spacing:8px;font-weight:800}
+.pop .px{position:absolute;right:6px;top:4px;width:36px;height:36px;font-size:24px;color:#fff;background:none;border:none;font-family:inherit;font-weight:900}
+.pop .pb{padding:10px 12px;overflow-y:auto;min-height:0;flex:1;touch-action:pan-y}
+.pfoot{flex:none;display:flex;gap:12px;align-items:center;justify-content:center;padding:10px 12px;background:#3d362e;border-top:2px solid #141210}
+.pfoot .btn{flex:1;max-width:200px}
+.mini{display:flex;flex-direction:column;align-items:center;font-size:12px;gap:4px}
+.mini .hc{width:44px}
+.mini .hc .nm{font-size:10px}
+.cdtop{display:flex;gap:12px;background:#221d18;border:2px solid #141210;border-radius:6px;padding:10px}
+.cdl{flex:none;display:flex;flex-direction:column}
+.cdr{flex:1;font-size:13.5px;line-height:1.7;min-width:0}
+.cdr b{color:#ffc25a}
+.nx{font-size:12px;opacity:.75}
+.sks{display:flex;gap:7px;margin-top:6px;background:#2e2924;border-radius:6px;padding:7px 6px}
+.sk{position:relative;width:54px;height:54px;flex:none;border-radius:50%;background:radial-gradient(circle at 40% 35%,color-mix(in srgb,var(--c) 65%,#fff),var(--c) 55%,color-mix(in srgb,var(--c) 55%,#000));border:2px solid #111;display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;line-height:1.15;font-weight:800;color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000;padding:5px;cursor:pointer;word-break:break-all}
+.sk.sel{outline:3px solid #ffd84a}
+.sk.lk{filter:grayscale(.7) brightness(.75)}
+.sk.lk::after{content:'🔒';position:absolute;right:-5px;top:-7px;font-size:14px;filter:none}
+.skt{position:absolute;left:-5px;top:-6px;width:18px;height:18px;border-radius:50%;background:#e0443a;border:1.5px solid #fff;font-size:10px;display:flex;align-items:center;justify-content:center}
+.tip{margin:8px 0;padding:8px 10px;border-radius:6px;background:#141210;border-left:4px solid var(--c,#666);font-size:13px;line-height:1.6;color:#ffc25a}
+.tip .tt{font-weight:800;font-size:15px;color:var(--c);margin-bottom:2px}
+.tip.dim{color:#9a8f80;border-color:#444}
+.lvr{display:flex;justify-content:space-between;gap:6px;align-items:center;background:#4a443d;border-radius:6px;padding:7px 10px;margin-bottom:5px;font-size:13.5px;opacity:.7}
+.lvr.big{opacity:1}
+.lvr.ok{background:#35503a;opacity:1}
+.lvr em,.ib em{font-style:normal;color:#ffc25a;font-weight:800}
+.artr{display:flex;gap:10px;align-items:center;background:#2b2218;border-radius:8px;padding:8px;margin-bottom:6px;font-size:12.5px;line-height:1.5}
+.artr .sk{cursor:default}
+.artr.lk{opacity:.5}
+.s{opacity:.75}
+.eqtop{background:radial-gradient(ellipse at 50% 0%,#57452f,#241c15 75%);border:2px solid #4a3a28;border-radius:60px 60px 8px 8px;padding:12px 10px 10px;margin-bottom:10px}
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:6px}
+.slw{text-align:center;font-size:11px}
+.sln{margin-top:5px;opacity:.6}
+.et{position:relative;aspect-ratio:3/4;border-radius:4px;border:3px solid #2a241e;background:linear-gradient(160deg,color-mix(in srgb,var(--rc) 80%,#fff),var(--rc) 50%,color-mix(in srgb,var(--rc) 70%,#000));display:flex;align-items:center;justify-content:center;cursor:pointer;color:#1a120c;box-shadow:0 2px 0 #000}
+.et.tall{aspect-ratio:9/16}
+.et .nm{writing-mode:vertical-rl;font-weight:900;font-size:15px;letter-spacing:1px}
+.et.tall .nm{font-size:19px}
+.et .sb{left:-5px;bottom:-5px}
+.et .lvb{position:absolute;right:2px;bottom:1px;font-size:10px;font-weight:800}
+.et .lkI{position:absolute;right:-5px;top:-7px;font-size:12px}
+.et.on{outline:3px solid #ffd84a}
+.et.on::before{content:'穿戴';position:absolute;top:-4px;left:-4px;background:#ffd84a;color:#2a1c0c;font-size:9px;font-weight:800;padding:0 3px;border-radius:3px}
+.et.empty{background:#1b1712;border:2px dashed #5a4a38;color:#7a6a58;cursor:default;box-shadow:none}
+.lorow{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:10px;font-size:12px}
+.mbtn{border:2px solid #2a241e;background:#d8d2c4;color:#2a1c0c;border-radius:5px;padding:5px 9px;font-size:13px;font-weight:800;font-family:inherit}
+.invbar{display:flex;justify-content:space-between;align-items:center;gap:6px;background:#000;margin:0 -12px 10px;padding:6px 12px;font-size:14px}
+.igrid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px 8px}
+.eqh{flex:none;display:flex;gap:12px;align-items:center;padding:10px 12px;background:linear-gradient(90deg,color-mix(in srgb,var(--rc) 35%,#3d362e),#3d362e)}
+.eqh .et{width:62px;flex:none}
+.eqi{flex:1;font-size:13.5px;line-height:1.55}
+.lockb{background:none;border:none;font-size:24px;align-self:flex-start}
+.mainst{color:#ffd84a;font-weight:700;font-size:14.5px}
+.afl{color:#d08bff;font-size:14px;margin:5px 0}
+.afl.full{color:#ff6a5a}
+#toast{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:#000d;color:#ffd77a;padding:10px 18px;border-radius:10px;font-size:14px;z-index:30;pointer-events:none;opacity:0;transition:opacity .25s;max-width:80%;text-align:center}
+#toast.show{opacity:1}
 </style>
 </head>
 <body>
 <div id="app">
   <div id="stage"><canvas id="cv"></canvas></div>
+  <div id="toast"></div>
   <div id="bar">
     <button class="btn alt" id="bLearn">修習武學<small id="cLearn">60</small></button>
     <button class="btn" id="bRecruit">招募兵家<small id="cRecruit">30</small></button>
@@ -85,7 +169,7 @@ html,body{height:100%;background:#15110d;color:#f3e6cc;font-family:"PingFang TC"
         <button class="btn alt" style="flex:none;width:46px;font-size:22px" id="chPlus">＋</button>
       </div>
       <button class="btn alt" id="bGacha">抽獎閣</button>
-      <button class="btn alt" id="bCardsV">名俠卡牌</button>
+      <button class="btn alt" id="bCardsV">俠客・武功</button>
       <button class="btn alt" id="bEquipV">神兵裝備</button>
       <button class="btn alt" id="bHelp">玩法說明</button>
     </div>
@@ -101,8 +185,8 @@ html,body{height:100%;background:#15110d;color:#f3e6cc;font-family:"PingFang TC"
       ・<b>修習武學</b>：三選一，強化某一流派（可重複升星）<br>
       ・每擊倒一名敵人得 3 銅錢；第 5、10 波出現小頭目，擊倒得<b>賞金</b>（500、700，之後依比例遞增）並可轉<b>頭目寶輪</b><br>
       ・每守住一波得 <b>2 COIN</b>（永久保存），在抽獎閣抽<b>名俠卡牌</b>與<b>神兵裝備</b><br>
-      ・名俠卡牌：抽到重複即升級，該名俠上場時攻擊提升（稱號變金色）<br>
-      ・神兵裝備：兵刃、護甲、飾物各裝一件，重複抽到即升級<br>
+      ・俠客卡牌：重複抽到的同名卡用來升級；Lv3／7 強化天生技能，Lv5／10 解鎖天賦（不必上陣也生效）<br>
+      ・裝備：兵刃、護甲、飾物、秘笈各穿一件，每件有流派主屬性與隨機附帶詞條；可存三套方案<br>
       ・兵家階級顏色：<b style="color:#f2f2f2">白</b>→<b style="color:#4cd964">綠</b>→<b style="color:#4aa3ff">藍</b>→<b style="color:#ffb020">橙</b>→<b style="color:#ff3b30">紅</b><br>
       ・武學也分五階：一階預設可學，抽到該流派二～五階名俠卡牌後自動解鎖同階武學<br>
       ・同一流派學習 2／6／10／15／20 次武學，該流派各得一個加成（右上角顯示）<br>
@@ -115,27 +199,18 @@ html,body{height:100%;background:#15110d;color:#f3e6cc;font-family:"PingFang TC"
     <button class="btn btnBack" data-back>返回</button>
   </div>
 
-  <div class="ov top" id="ovCards">
-    <h2>名俠卡牌</h2>
-    <p>每位名俠都有天生技能（場上即生效）；卡牌每級再加攻擊 +12%（最高 10 級）<br>取得二～五階卡牌，會自動解鎖該流派同階的武學・點卡片看詳情</p>
-    <div id="cardDetail" style="display:none;width:100%;text-align:left;background:#2b2218;border:1px solid #d99a2b;border-radius:10px;padding:10px;font-size:13px;line-height:1.6;margin-bottom:6px;position:sticky;top:0;z-index:2"></div>
-    <div id="cardList" style="width:100%"></div>
-    <button class="btn btnBack" data-back>返回</button>
-  </div>
-
-  <div class="ov top" id="ovEquip">
-    <h2>神兵裝備</h2>
-    <p>點選已擁有的裝備來穿上／卸下（最高 10 級）</p>
-    <div id="equipList" style="width:100%"></div>
-    <button class="btn btnBack" data-back>返回</button>
+  <div class="ov" id="ovColl">
+    <div id="collBody"></div>
+    <div class="tabbar"><button class="tback" id="bCollBack">↩</button><button class="tb" data-tab="cards">俠客</button><button class="tb" data-tab="arts">武功</button><button class="tb" data-tab="equip">裝備</button></div>
+    <div class="popw" id="collPop"></div>
   </div>
 
   <div class="ov top" id="ovGacha">
     <h2>抽獎閣</h2>
     <div class="coinTag" id="gachaCoin">COIN 0</div>
-    <div class="gbox"><b style="color:#ffd77a">名俠卡牌池</b><div style="font-size:12px;opacity:.7">階級越高越稀有・重複即升級</div>
+    <div class="gbox"><b style="color:#ffd77a">名俠卡牌池</b><div style="font-size:12px;opacity:.7">階級越高越稀有・重複抽到變成升級材料</div>
       <div class="row"><button class="btn alt" data-pull="card" data-n="1">單抽<small>1 COIN</small></button><button class="btn" data-pull="card" data-n="10">十連抽<small>10 COIN</small></button></div></div>
-    <div class="gbox"><b style="color:#ffd77a">神兵裝備池</b><div style="font-size:12px;opacity:.7">凡品 55%・良品 33%・稀世 12%</div>
+    <div class="gbox"><b style="color:#ffd77a">神兵裝備池</b><div style="font-size:12px;opacity:.7">凡 40%・良 30%・精 18%・珍 9%・神 3%・品質越高詞條越多</div>
       <div class="row"><button class="btn alt" data-pull="equip" data-n="1">單抽<small>1 COIN</small></button><button class="btn" data-pull="equip" data-n="10">十連抽<small>10 COIN</small></button></div></div>
     <div id="gachaRes" class="grid5" style="margin-top:4px"></div>
     <button class="btn btnBack" data-back>返回</button>
@@ -205,7 +280,10 @@ const INNATE = {
   dart  :[{n:'飛鏢',atk:.10},{n:'連環鏢',extra:1},{n:'例不虛發',crit:.25},{n:'身輕如燕',spd:.25,extra:1},{n:'小李飛刀',knife:1,extra:1,crit:.15}],
   poison:[{n:'草藥',dot:.10},{n:'蠱毒',wide:.20},{n:'麻沸散',slow:.20,dot:.10},{n:'五毒',dot:.40,wide:.20},{n:'蛤蟆功',dot:.60,wide:.40,slow:.20}],
 };
-const inn = h => INNATE[h.school][h.lvl-1];
+const INN_SCALE=['atk','spd','crit','cdmg','extraP','wide','boss','twice','dot','slow'];
+const innMul = (s,l) => { const lv=(META.cards[s+l]||0); return 1+(lv>=3?.5:0)+(lv>=7?.5:0); };
+function innOf(s,l){ const o=INNATE[s][l-1], m=innMul(s,l); if(m===1) return o; const r={...o}; for(const k of INN_SCALE) if(r[k]) r[k]=+(r[k]*m).toFixed(3); return r; }
+const inn = h => innOf(h.school,h.lvl);
 function innDesc(o){
   const p=[], pc=v=>Math.round(v*100)+'%';
   if(o.atk) p.push('攻擊 +'+pc(o.atk));
@@ -229,40 +307,92 @@ const TIER_COL = ['#f2f2f2','#4cd964','#4aa3ff','#ffb020','#ff3b30'];
 const TIER_NAME = ['白','綠','藍','橙','紅'];
 
 // ===================== 永久資料（COIN／卡牌／裝備） =====================
-const EQUIPS = [
-  {id:'w_bronze',slot:'weapon',r:0,n:'青銅匕',d:k=>`全體攻擊 +${3*k}%`},
-  {id:'w_sword', slot:'weapon',r:1,n:'秋水劍',school:'sword', d:k=>`劍宗攻擊 +${15*k}%`},
-  {id:'w_blade', slot:'weapon',r:1,n:'斷岳刀',school:'blade', d:k=>`刀門攻擊 +${15*k}%`},
-  {id:'w_spear', slot:'weapon',r:1,n:'梨花槍',school:'spear', d:k=>`槍營攻擊 +${15*k}%`},
-  {id:'w_bow',   slot:'weapon',r:1,n:'落日弓',school:'bow',   d:k=>`弓社攻擊 +${15*k}%`},
-  {id:'w_dart',  slot:'weapon',r:1,n:'柳葉鏢',school:'dart',  d:k=>`暗器堂攻擊 +${15*k}%`},
-  {id:'w_poison',slot:'weapon',r:1,n:'蛇牙匕',school:'poison',d:k=>`毒谷攻擊與毒傷 +${15*k}%`},
-  {id:'w_all',   slot:'weapon',r:2,n:'寒鐵令',d:k=>`全體攻擊 +${6*k}%`},
-  {id:'a_cloth', slot:'armor', r:0,n:'粗布甲',d:k=>`城牆耐久 +${8*k}%`},
-  {id:'a_iron',  slot:'armor', r:1,n:'鐵鱗甲',d:k=>`城牆耐久 +${15*k}%`},
-  {id:'a_gold',  slot:'armor', r:2,n:'金絲軟甲',d:k=>`城牆耐久 +${20*k}%，受傷 -${Math.min(50,4*k)}%`},
-  {id:'t_purse', slot:'trinket',r:0,n:'聚寶袋',d:k=>`開局銅錢 +${30*k}`},
-  {id:'t_charm', slot:'trinket',r:0,n:'招財符',d:k=>`每波結算銅錢 +${10*k}`},
-  {id:'t_eye',   slot:'trinket',r:1,n:'鷹眼佩',d:k=>`全體暴擊率 +${3*k}%`},
-  {id:'t_wind',  slot:'trinket',r:2,n:'疾風珮',d:k=>`全體攻速 +${5*k}%`},
+// 裝備：每件都是獨立的一件，有部位、流派、品質、等級、主屬性與隨機附帶詞條
+const SLOTS = ['weapon','armor','trinket','book'];
+const SLOT_NAME = {weapon:'兵刃',armor:'護甲',trinket:'飾物',book:'秘笈'};
+const EQ_NAMES = {
+  weapon:{sword:['青鋼劍','秋水劍','龍泉劍','銀劍'],blade:['朴刀','斷岳刀','斬馬刀','鬼頭刀'],spear:['白蠟槍','梨花槍','虎頭槍','銀槍'],bow:['竹弓','落日弓','震天弓','鐵胎弓'],dart:['柳葉鏢','透骨釘','袖箭','飛蝗石'],poison:['蛇牙匕','碧磷針','五毒鉤','銀針']},
+  armor:['布衣','皮甲','鐵鱗甲','玄鐵甲','金絲軟甲','烏蠶衣'],
+  trinket:['玉珮','護身符','鷹眼墜','聚寶囊','龍紋戒','香囊'],
+  book:['拳經','心法殘卷','兵法','奇門遁甲','易筋經','武穆遺書'],
+};
+function wRand(ws){ let t=ws.reduce((a,b)=>a+b,0), r=Math.random()*t; for(let i=0;i<ws.length;i++){ r-=ws[i]; if(r<0) return i; } return ws.length-1; }
+const RAR = [{n:'凡品',c:'#d8d2c4',w:40,m:1},{n:'良品',c:'#4cd964',w:30,m:1.2},{n:'精品',c:'#4aa3ff',w:18,m:1.4},{n:'珍品',c:'#b46cff',w:9,m:1.65},{n:'神品',c:'#ffa53a',w:3,m:2}];
+const EQ_CAP = 120, EQ_LVS=[10,20,30,40,50], EQ_REACH=[1,3,6,10,15], SELL=[1,2,4,8,16];
+const SF = s => SCHOOLS[s].full;
+// 附帶詞條（數值擲到上限即為「滿」）
+const AFFIX = [
+  {id:'atk',      v:[2,6],  d:(s,v)=>`所有${SF(s)}俠客攻擊 +${v}%`},
+  {id:'crit',     v:[1,4],  d:(s,v)=>`所有${SF(s)}俠客暴擊率 +${v}%`},
+  {id:'spd',      v:[2,6],  d:(s,v)=>`所有${SF(s)}俠客攻速 +${v}%`},
+  {id:'boss',     v:[4,10], d:(s,v)=>`所有${SF(s)}俠客對小頭目傷害 +${v}%`},
+  {id:'hero',     v:[6,16], d:(s,v,t)=>`${TITLES[s][t-1]}傷害 +${v}%`},
+  {id:'refund',   v:[5,15], d:(s,v)=>`局內招募出${SF(s)}俠客時返還 ${v} 銅錢`},
+  {id:'mergeUp',  v:[1,3],  d:(s,v)=>`局內合成${SF(s)}俠客時，${v}% 機率額外進階 1 階`},
+  {id:'recruitUp',v:[1,3],  d:(s,v)=>`局內招募${SF(s)}俠客時，${v}% 機率直接多升 1 階`},
+  {id:'wall',     v:[3,8],  d:(s,v)=>`城牆耐久 +${v}%`},
+  {id:'waveGold', v:[5,15], d:(s,v)=>`每波結算銅錢 +${v}`},
+  {id:'startGold',v:[20,50],d:(s,v)=>`開局銅錢 +${v}`},
 ];
-const EQ_BY_ID = Object.fromEntries(EQUIPS.map(e=>[e.id,e]));
-const SLOT_NAME = {weapon:'兵刃',armor:'護甲',trinket:'飾物'};
-const RAR = [{n:'凡品',c:'#b8b0a0',w:55},{n:'良品',c:'#5bc0ff',w:33},{n:'稀世',c:'#ffb347',w:12}];
 const MAXLV = 10;
 const SAVE_KEY = 'bbsc_meta';
-let META = {coins:0, cards:{}, equips:{}, equipped:{weapon:null,armor:null,trinket:null}, best:0};
+let META = {coins:0, cards:{}, copies:{}, inv:[], lo:[{},{},{}], loI:0, eqSeq:0, scrap:0, best:0};
 try{ const m=JSON.parse(localStorage.getItem(SAVE_KEY)); if(m) META=Object.assign(META,m); META.best=Math.max(META.best||0, +localStorage.getItem('bbsc_best')||0); }catch(e){}
 function saveMeta(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(META)); }catch(e){} }
-const cardLv = (school,lvl) => META.cards[school+lvl]||0;
-const eqLv = id => META.equipped[EQ_BY_ID[id].slot]===id ? (META.equips[id]||0) : 0;
-function equipAtk(school){
-  let m = 0.03*eqLv('w_bronze') + 0.06*eqLv('w_all');
-  for(const e of EQUIPS) if(e.school===school) m += 0.15*eqLv(e.id);
-  return 1+m;
+const rndI = n => Math.floor(Math.random()*n);
+const pick = a => a[rndI(a.length)];
+const eqCapIdx = () => Math.max(0, EQ_REACH.filter(c=>(META.best||1)>=c).length-1);
+const mainVal = e => Math.round((3+0.35*e.lv)*RAR[e.r].m);
+const afDef = id => AFFIX.find(a=>a.id===id);
+const afFull = a => a.v>=afDef(a.id).v[1];
+const eqScore = e => Math.round(mainVal(e)*2 + e.af.reduce((t,a)=>t+6+(afFull(a)?4:0),0) + e.lv*0.5);
+const curLo = () => META.lo[META.loI];
+const eqByU = u => META.inv.find(e=>e.u===u);
+const isOn = e => curLo()[e.slot]===e.u;
+const inAnyLo = e => META.lo.some(l=>l[e.slot]===e.u);
+function makeEquip(o={}){
+  const r = o.r!=null ? o.r : wRand(RAR.map(x=>x.w)), slot = o.slot || pick(SLOTS), s = o.s || pick(SKEYS);
+  const ci = eqCapIdx(), lv = o.lv || EQ_LVS[Math.random()<0.7 ? ci : Math.max(0,ci-1)];
+  const n = slot==='weapon' ? pick(EQ_NAMES.weapon[s]) : pick(EQ_NAMES[slot]);
+  const pool = AFFIX.slice(), af = [];
+  for(let i=0;i<r;i++){ const a=pool.splice(rndI(pool.length),1)[0], x={id:a.id, v:a.v[0]+rndI(a.v[1]-a.v[0]+1)}; if(a.id==='hero') x.t=1+rndI(5); af.push(x); }
+  return {u:++META.eqSeq, n, slot, s, r, lv, af, lock:false};
 }
+function addScrap(n){ META.scrap+=n; let c=0; while(META.scrap>=10){ META.scrap-=10; META.coins++; c++; } return c; }
+function sellEq(e){ META.inv=META.inv.filter(x=>x!==e); return addScrap(SELL[e.r]); }
+// 舊存檔（固定裝備＋等級）轉成新裝備
+if(META.equips){
+  const OLD={w_bronze:['weapon',0],w_sword:['weapon',2,'sword'],w_blade:['weapon',2,'blade'],w_spear:['weapon',2,'spear'],w_bow:['weapon',2,'bow'],w_dart:['weapon',2,'dart'],w_poison:['weapon',2,'poison'],w_all:['weapon',3],a_cloth:['armor',0],a_iron:['armor',2],a_gold:['armor',3],t_purse:['trinket',0],t_charm:['trinket',0],t_eye:['trinket',2],t_wind:['trinket',3]};
+  const on=META.equipped||{};
+  for(const id in META.equips) if(META.equips[id]>0 && OLD[id]){ const [slot,r,s]=OLD[id], e=makeEquip({slot,r,s,lv:10}); META.inv.push(e); if(on[slot]===id) META.lo[0][slot]=e.u; }
+  delete META.equips; delete META.equipped; saveMeta();
+}
+const cardLv = (school,lvl) => META.cards[school+lvl]||0;
+const copies = (k,t) => META.copies[k+t]||0;
+const cardCost = lv => lv;   // 由 Lv n 升到 n+1 需要 n 張同名卡
+const canUp = (k,t) => { const lv=cardLv(k,t); return lv>0 && lv<MAXLV && copies(k,t)>=cardCost(lv); };
+// 裝備與卡牌天賦的加成總表（開局時計算）
+let EQB;
+function calcEQB(){
+  const z=()=>Object.fromEntries(SKEYS.map(k=>[k,0]));
+  const b={atk:z(),crit:z(),spd:z(),boss:z(),refund:z(),mergeUp:z(),recruitUp:z(),hero:{},wall:0,waveGold:0,startGold:0};
+  for(const u of Object.values(curLo())){ const e=eqByU(u); if(!e) continue;
+    b.atk[e.s]+=mainVal(e)/100;
+    for(const a of e.af){
+      if(a.id==='hero') b.hero[e.s+a.t]=(b.hero[e.s+a.t]||0)+a.v/100;
+      else if(a.id==='wall') b.wall+=a.v/100;
+      else if(a.id==='waveGold'||a.id==='startGold') b[a.id]+=a.v;
+      else if(a.id==='refund') b.refund[e.s]+=a.v;
+      else b[a.id][e.s]+=a.v/100;
+    }
+  }
+  // 卡牌天賦：Lv5 心得（該流派攻擊 +8%）、Lv10 真傳（招募該流派 4% 機率多升一階），不必上陣
+  for(const k of SKEYS) for(let t=1;t<=5;t++){ const lv=cardLv(k,t); if(lv>=5) b.atk[k]+=0.08; if(lv>=10) b.recruitUp[k]+=0.04; }
+  EQB=b;
+}
+function equipAtk(school){ return 1+EQB.atk[school]; }
 function addCoins(n){ META.coins+=n; S.coinsRun=(S.coinsRun||0)+n; saveMeta(); }
-function wRand(ws){ let t=ws.reduce((a,b)=>a+b,0), r=Math.random()*t; for(let i=0;i<ws.length;i++){ r-=ws[i]; if(r<0) return i; } return ws.length-1; }
+calcEQB();
 
 // 武學：每門最多 5 星
 const ARTS = [
@@ -331,8 +461,9 @@ if(window.visualViewport) visualViewport.addEventListener('resize', resize);
 // ===================== 狀態 =====================
 let S;
 function newGame(startCh=1){
+  calcEQB();
   S = {
-    gold:150+30*eqLv('t_purse'), wall:0, wallMax:0, wallBase:Math.round(1000*(1+0.08*eqLv('a_cloth')+0.15*eqLv('a_iron')+0.20*eqLv('a_gold'))), chapter:1, wave:0, waveMax:10, cleared:0, wheelQ:0, coinsRun:0, bossN:0,
+    gold:150+EQB.startGold, wall:0, wallMax:0, wallBase:Math.round(1000*(1+EQB.wall)), chapter:1, wave:0, waveMax:10, cleared:0, wheelQ:0, coinsRun:0, bossN:0,
     grid:Array(COLS*ROWS).fill(null), enemies:[], projs:[], fx:[], texts:[], clouds:[],
     arts:{}, recruits:0, learns:0, rerolls:0,
     spawnQueue:[], spawnT:0, waveGap:2, banner:null, paused:false, speed:1, over:false, kills:0,
@@ -414,7 +545,8 @@ function spawn(type){
 function heroStats(h){
   const sc = SCHOOLS[h.school], s=h.school;
   let atk = sc.dmg * Math.pow(1.85, h.lvl-1) * (1 + 0.04*schoolStars(s)) * (1 + 0.12*cardLv(s,h.lvl)) * equipAtk(s);
-  let cd = sc.cd / (1 + 0.05*eqLv('t_wind'));
+  let cd = sc.cd / (1 + EQB.spd[s]);
+  atk *= 1 + (EQB.hero[s+h.lvl]||0);
   const o = inn(h);
   atk *= (1 + (o.atk||0)) * synMul(s);
   cd /= 1 + (o.spd||0);
@@ -441,10 +573,11 @@ function randomEnemy(){
 function damage(e, dmg, school, opt={}){
   if(e.dead) return;
   let crit=false;
-  let critRate = 0.05 + 0.03*eqLv('t_eye') + (sms(school,2)?0.1:0) + (opt.cb||0) + (school==='bow' ? 0.15 + 0.08*star('bw_crit') : 0);
+  let critRate = 0.05 + (EQB.crit[school]||0) + (sms(school,2)?0.1:0) + (opt.cb||0) + (school==='bow' ? 0.15 + 0.08*star('bw_crit') : 0);
   let critMul = 1.8 + (opt.cm||0) + (school==='bow' ? 0.35*star('bw_cdmg') : 0);
   if(!opt.noCrit && (opt.forceCrit || Math.random()<critRate)){ dmg*=critMul; crit=true; }
   if(opt.bossB && e.elite) dmg *= 1 + opt.bossB;
+  if(e.elite) dmg *= 1 + (EQB.boss[school]||0);
   if(opt.kb && !e.boss) e.y -= opt.kb*3;
   if(e.poisonT>0) dmg *= 1 + 0.08*star('po_frail');
   if(school==='blade' && e.elite) dmg *= 1 + 0.25*star('bl_boss');
@@ -523,7 +656,7 @@ function update(dt){
     if(S.spawnT<=0){ spawn(S.spawnQueue.shift()); S.spawnT = Math.max(0.35, 1.2 - S.wave*0.06); }
   } else if(!S.enemies.length){
     if(S.wave>0 && S.cleared<S.wave){
-      S.cleared=S.wave; S.gold += 15 + S.wave*2 + 10*eqLv('t_charm'); addCoins(2);
+      S.cleared=S.wave; S.gold += 15 + S.wave*2 + EQB.waveGold; addCoins(2);
       S.texts.push({x:W/2,y:WALL_Y-60,v:`守住第 ${S.wave} 波・COIN +2`,t:1.4,col:'#ffd84a',big:true});
     }
     if(S.wave>=S.waveMax){ chapterClear(); return; }
@@ -550,7 +683,7 @@ function update(dt){
     if(e.poisonT<=0) e.pslow=0;
     const slow = e.poisonT>0 ? Math.max(0.25, 1-0.08*star('po_slow')-(e.pslow||0)) : 1;
     if(e.y < WALL_Y - e.r){ e.y += e.spd*slow*dt; }
-    else { e.y = WALL_Y - e.r; S.wall -= e.hitDps*dt*(1-Math.min(0.5,0.04*eqLv('a_gold'))); e.atkT=(e.atkT||0)+dt; if(e.atkT>0.6){ e.atkT=0; S.fx.push({k:'hit',x:e.x,y:WALL_Y,t:0.2}); } }
+    else { e.y = WALL_Y - e.r; S.wall -= e.hitDps*dt; e.atkT=(e.atkT||0)+dt; if(e.atkT>0.6){ e.atkT=0; S.fx.push({k:'hit',x:e.x,y:WALL_Y,t:0.2}); } }
   }
   S.enemies = S.enemies.filter(e=>!e.dead);
   if(S.wall<=0){ S.wall=0; gameOver(); return; }
@@ -601,7 +734,7 @@ function update(dt){
   updateButtons();
 }
 function poisonBurst(p){
-  const pm = (1+0.15*eqLv('w_poison'))*(1+0.12*cardLv('poison',p.lvl))*(1+(p.dotB||0));
+  const pm = (1+EQB.atk.poison)*(1+0.12*cardLv('poison',p.lvl))*(1+(p.dotB||0));
   const r = 42*(1+0.15*star('po_area')+(p.wide||0));
   for(const e of S.enemies) if(Math.hypot(e.x-p.x,e.y-p.y)<r+e.r){ damage(e,p.dmg,'poison',popt(p)); applyPoison(e, 6*p.lvl*Math.pow(1.4,p.lvl-1)*pm, 3, p.slow); }
   S.clouds.push({x:p.x,y:p.y,r,t:2+0.4*star('po_area'),tick:0.4,dps:4*p.lvl*Math.pow(1.4,p.lvl-1)*pm,slow:p.slow,maxT:2+0.4*star('po_area')});
@@ -807,6 +940,7 @@ cv.addEventListener('pointerup',ev=>{
   if(!t){ S.grid[to]=h; S.grid[from]=null; }
   else if(t.school===h.school && t.lvl===h.lvl && h.lvl<5){
     t.lvl++; t.pop=0.35; S.grid[from]=null;
+    if(t.lvl<5 && Math.random()<EQB.mergeUp[t.school]){ t.lvl++; const c=cellCenter(to); S.texts.push({x:c.x,y:c.y-50,v:'額外進階！',t:1.2,col:'#ff6a5a',big:true}); }
     const c=cellCenter(to); burst(c.x,c.y,SCHOOLS[t.school].color,18);
     S.texts.push({x:c.x,y:c.y-30,v:`晉升・${title(t)}`,t:1,col:'#ffd84a',big:true});
   } else { S.grid[to]=h; S.grid[from]=t; }
@@ -824,8 +958,13 @@ function updateButtons(){
 }
 bRecruit.onclick=()=>{
   if(S.over || S.gold<recruitCost()) return;
-  const lvl = Math.random()<0.08 ? 2 : 1;
-  if(place(randSchool(), lvl, true)){ S.gold-=recruitCost(); S.recruits++; }
+  const sc = randSchool();
+  let lvl = Math.random()<0.08 ? 2 : 1;
+  if(Math.random()<EQB.recruitUp[sc]) lvl++;
+  if(place(sc, lvl, true)){
+    S.gold-=recruitCost(); S.recruits++;
+    if(EQB.refund[sc]){ S.gold+=EQB.refund[sc]; S.texts.push({x:W/2,y:GRID_Y-14,v:`返還 +${EQB.refund[sc]}`,t:0.9,col:'#ffd84a'}); }
+  }
   updateButtons();
 };
 let offered=[];
@@ -884,9 +1023,9 @@ function showHeroInfo(i){
       目前攻擊 <b>${Math.round(st.atk)}</b>・每秒出手 <b>${(1/st.cd).toFixed(2)}</b> 次</div>
     <div class="ib" style="border-color:#ffd84a"><div class="t">天生技能「${o.n}」</div>${innDesc(o)}</div>
     <div class="ib"><div class="t">加成來源</div>
-      名俠卡牌：${lv?`Lv ${lv}（攻擊 +${12*lv}%）`:'未取得'}<br>
+      俠客卡牌：${lv?`Lv ${lv}（攻擊 +${12*lv}%${lv>=3?`，天生技能 ${innMul(h.school,h.lvl)*100}%`:''}）`:'未取得'}<br>
       同派：場上 ${n} 隻${n>=3?`，攻擊 ×${synMul(h.school).toFixed(2)}`:'（3 隻起有加成）'}<br>
-      裝備：${c.full}攻擊 ×${equipAtk(h.school).toFixed(2)}</div>
+      裝備與天賦：${c.full}攻擊 ×${equipAtk(h.school).toFixed(2)}${EQB.hero[h.school+h.lvl]?`，${title(h)}傷害 +${Math.round(EQB.hero[h.school+h.lvl]*100)}%`:''}</div>
     <div class="ib"><div class="t">${c.full}精通（已學 ★${schoolStars(h.school)}）</div>${msHtml(h.school)}</div>
     <div class="s" style="text-align:center">${h.lvl<5?`把另一隻 ${title(h)} 拖過來合成，可晉升為「${TITLES[h.school][h.lvl]}」`:'已是最高階'}</div>`);
 }
@@ -909,7 +1048,7 @@ $('schoolList').innerHTML = SKEYS.map(k=>`<div><b style="color:${SCHOOLS[k].colo
 // ===================== 大廳 =====================
 let curView='ovLobby';
 function go(id){ document.querySelectorAll('.ov').forEach(o=>o.classList.remove('show')); show(id); curView=id;
-  if(id==='ovLobby') refreshLobby(); if(id==='ovCards') renderCards(); if(id==='ovEquip') renderEquip(); if(id==='ovGacha') refreshGacha(); }
+  if(id==='ovLobby') refreshLobby(); if(id==='ovColl') renderColl(); if(id==='ovGacha') refreshGacha(); }
 let contCh = 0, contTouched = false;
 function refreshLobby(){
   $('lobbyCoin').textContent='COIN '+META.coins;
@@ -930,41 +1069,160 @@ $('bCont').onclick=()=>{
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>go('ovLobby'));
 $('bStart').onclick=()=>{ newGame(); document.querySelectorAll('.ov').forEach(o=>o.classList.remove('show')); curView=null; S.paused=false; };
 $('bHelp').onclick=()=>go('ovHelp');
-$('bCardsV').onclick=()=>go('ovCards');
-$('bEquipV').onclick=()=>go('ovEquip');
+$('bCardsV').onclick=()=>openColl('cards');
+$('bEquipV').onclick=()=>openColl('equip');
 $('bGacha').onclick=()=>{ $('gachaRes').innerHTML=''; go('ovGacha'); };
 bEnd2.onclick=()=>{ S.over=true; go('ovLobby'); };
 
+// ===================== 收藏：俠客／武功／裝備 =====================
+let collTab='cards', tipI=-1;
+function openColl(tab){ collTab=tab; go('ovColl'); }
+function renderColl(){
+  document.querySelectorAll('.tb[data-tab]').forEach(b=>b.classList.toggle('on', b.dataset.tab===collTab));
+  closePop(); $('collBody').scrollTop=0;
+  if(collTab==='cards') renderCards(); else if(collTab==='arts') renderArtsTab(); else renderEquip();
+}
+document.querySelectorAll('.tb[data-tab]').forEach(b=>b.onclick=()=>{ collTab=b.dataset.tab; renderColl(); });
+$('bCollBack').onclick=()=>go('ovLobby');
+function openPop(html){ const w=$('collPop'); w.innerHTML=html; w.classList.add('show'); w.querySelectorAll('[data-close]').forEach(b=>b.onclick=closePop); }
+function closePop(){ $('collPop').classList.remove('show'); }
+$('collPop').onclick=ev=>{ if(ev.target.id==='collPop') closePop(); };
+function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('show'); clearTimeout(toast.h); toast.h=setTimeout(()=>el.classList.remove('show'),1800); }
+
+// ---------- 俠客 ----------
+function cardTile(k,t,cls=''){
+  const lv=cardLv(k,t), c=SCHOOLS[k], tc=TIER_COL[t-1];
+  return `<div class="hc ${lv?'':'no'} ${cls}" style="--sc:${c.color};border-color:${tc}"><span class="sb" style="background:${c.color}">${c.name}</span><span class="nm" style="color:${tc}">${TITLES[k][t-1]}</span>${lv?`<span class="lvb">${lv}</span>`:''}</div>`;
+}
+function progHtml(k,t){
+  const lv=cardLv(k,t), cp=copies(k,t), need=cardCost(lv);
+  if(!lv) return '<span style="opacity:.5">未獲得</span>';
+  if(lv>=MAXLV) return '<span style="color:#ffd84a">滿級</span>';
+  return `<div class="pbar"><i style="width:${Math.min(100,cp/need*100)}%"></i></div><span>${cp}/${need}</span>`;
+}
 function renderCards(){
-  $('cardList').innerHTML = SKEYS.map(k=>{
-    const c=SCHOOLS[k];
-    return `<div class="sec" style="color:${c.color}">${c.full}</div><div class="grid5">`+
-      TITLES[k].map((t,i)=>{ const lv=cardLv(k,i+1);
-        const art = ARTS.find(a=>a.s===k && a.t===i+1), tc=TIER_COL[i];
-        return `<div class="mc ${lv?'':'semi'}" data-cd="${k},${i}" style="border-color:${tc}"><span style="color:${tc};font-weight:800">${TIER_NAME[i]}</span><b>${t}</b><span style="color:#ffd84a">技：${INNATE[k][i].n}</span><br>${lv?`Lv ${lv}・攻+${12*lv}%`:'未獲得'}<br><span style="font-size:10px;opacity:.75">${i===0?'武學':'解鎖'}：${art.n}</span></div>`;
-      }).join('')+'</div>';
-  }).join('');
-  document.querySelectorAll('[data-cd]').forEach(el=>el.onclick=()=>{
-    const [k,i]=el.dataset.cd.split(','), o=INNATE[k][+i], lv=cardLv(k,+i+1), art=ARTS.find(a=>a.s===k && a.t===+i+1);
-    $('cardDetail').innerHTML = `<b style="color:${TIER_COL[i]}">${TIER_NAME[i]}・${TITLES[k][i]}</b>（${SCHOOLS[k].full}）<br>
-      天生技能「${o.n}」：${innDesc(o)}<br>${i==0?'一階武學':'解鎖武學'}：${art.n}（${art.d(1)}）<br>
-      ${lv?`卡牌 Lv ${lv}：上場攻擊 +${12*lv}%`:'尚未取得卡牌（天生技能照樣生效，卡牌提供攻擊加成與解鎖武學）'}`;
-    $('cardDetail').style.display='block';
-  });
+  let h=`<div class="ctitle">俠客</div><div class="chint">點卡牌看詳情・重複抽到的同名卡可用來升級</div>`;
+  for(const k of SKEYS){
+    h+=`<div class="sec" style="color:${SCHOOLS[k].color}">${SCHOOLS[k].full}</div><div class="hgrid">`;
+    for(let t=1;t<=5;t++) h+=`<div class="hcw" data-cd="${k},${t}">${cardTile(k,t)}${canUp(k,t)?'<i class="rdot"></i>':''}<div class="pbx">${progHtml(k,t)}</div></div>`;
+    h+='</div>';
+  }
+  $('collBody').innerHTML=h;
+  document.querySelectorAll('[data-cd]').forEach(el=>el.onclick=()=>{ const [k,t]=el.dataset.cd.split(','); tipI=-1; showCard(k,+t); });
+}
+function cardSkills(k,t){
+  const o=INNATE[k][t-1], art=ARTS.find(a=>a.s===k && a.t===t), nm=TITLES[k][t-1], sf=SF(k), m=innMul(k,t);
+  return [
+    {tag:'招', n:o.n, col:SCHOOLS[k].color, need:0, title:`${o.n}（天生技能）`,
+     d:`${innDesc(innOf(k,t))}<br>此名俠上陣即生效${m>1?`・目前效果 ${m*100}%`:''}<br><span class="s">Lv3 提升至 150%、Lv7 提升至 200%</span>`},
+    {tag:'學', n:art.n, col:TIER_COL[t-1], need:t===1?0:1, title:`${art.n}（${TIER_NAME[t-1]}階武學${t===1?'':'・取得卡牌解鎖'}）`,
+     d:`${art.d(1)}（每星疊加，最高 ${MAXSTAR} 星）<br>${t===1?'一階武學，局內預設可學':'取得此卡牌後，局內「修習武學」才會出現'}`},
+    {tag:'賦', n:'天賦', col:'#e0443a', need:5, title:`${nm}心得・真傳（天賦）`,
+     d:`Lv5【${nm}心得】：所有${sf}俠客攻擊 +8%<br>Lv10【${nm}真傳】：局內招募${sf}俠客時，4% 機率直接多升 1 階<br><span class="s">（天賦不必俠客上陣即可生效）</span>`},
+  ];
+}
+function cardRows(k,t){
+  const o=INNATE[k][t-1], art=ARTS.find(a=>a.s===k && a.t===t), nm=TITLES[k][t-1], rows=[];
+  for(let lv=1;lv<=MAXLV;lv++){
+    let txt, big=true;
+    if(lv===1) txt = t===1 ? `取得卡牌・上陣攻擊 +12%` : `解鎖武學 <em>【${art.n}】</em>・上陣攻擊 +12%`;
+    else if(lv===3) txt=`天生技能 <em>【${o.n}】</em>效果提升至 150%`;
+    else if(lv===5) txt=`解鎖天賦 <em>【${nm}心得】</em>`;
+    else if(lv===7) txt=`天生技能 <em>【${o.n}】</em>效果提升至 200%`;
+    else if(lv===10) txt=`解鎖天賦 <em>【${nm}真傳】</em>`;
+    else { txt=`上陣攻擊累計 +${12*lv}%`; big=false; }
+    rows.push({lv,txt,big});
+  }
+  return rows;
+}
+function showCard(k,t){
+  const lv=cardLv(k,t), c=SCHOOLS[k], o=innOf(k,t), cp=copies(k,t), need=cardCost(lv), sks=cardSkills(k,t);
+  const atkAt = L => Math.round(c.dmg*Math.pow(1.85,t-1)*(1+0.12*L)*(1+(o.atk||0)));
+  const crit = 0.05+(o.crit||0)+(k==='bow'?0.15:0);
+  openPop(`<div class="pop"><div class="ph">俠客詳情<button class="px" data-close>✕</button></div>
+   <div class="pb">
+    <div class="cdtop">
+      <div class="cdl">${cardTile(k,t,'big')}<div class="pbx">${progHtml(k,t)}</div></div>
+      <div class="cdr"><div>【基礎屬性】<span class="s">${c.full}・${TIER_NAME[t-1]}階</span></div>
+        <div>攻擊：<b>${atkAt(lv)}</b>${lv&&lv<MAXLV?` <span class="nx">（下級 +${atkAt(lv+1)-atkAt(lv)}）</span>`:''}</div>
+        <div>攻速：<b>${(1/c.cd*(1+(o.spd||0))).toFixed(2)}</b> 次／秒</div>
+        <div>暴擊率：<b>${Math.round(crit*100)}%</b></div>
+        <div class="sks">${sks.map((x,i)=>`<div class="sk ${lv<x.need?'lk':''} ${tipI===i?'sel':''}" data-sk="${i}" style="--c:${x.col}"><span class="skt">${x.tag}</span>${x.n}</div>`).join('')}</div>
+      </div>
+    </div>
+    ${tipI>=0 ? (x=>`<div class="tip" style="--c:${x.col}"><div class="tt">${x.title}</div>${x.d}</div>`)(sks[tipI]) : '<div class="tip dim">點上方圓形圖示可查看技能說明</div>'}
+    ${cardRows(k,t).map(r=>`<div class="lvr ${lv>=r.lv?'ok':''} ${r.big?'big':''}"><span>Lv.${r.lv}　${r.txt}</span><span>${lv>=r.lv?'✔':'🔒'}</span></div>`).join('')}
+   </div>
+   <div class="pfoot"><div class="mini">${cardTile(k,t)}<div>擁有：${lv?cp:0}</div></div>
+     <button class="btn" id="bCardUp" ${canUp(k,t)?'':'disabled'}>${!lv?'尚未獲得':lv>=MAXLV?'已滿級':'升級'}<small>${lv&&lv<MAXLV?`需要同名卡 ${need} 張`:!lv?'到抽獎閣抽卡':''}</small></button></div></div>`);
+  document.querySelectorAll('[data-sk]').forEach(el=>el.onclick=()=>{ const i=+el.dataset.sk; tipI = tipI===i ? -1 : i; showCard(k,t); });
+  $('bCardUp').onclick=()=>{
+    if(!canUp(k,t)) return;
+    META.copies[k+t]-=need; META.cards[k+t]=lv+1; saveMeta(); calcEQB();
+    const row=cardRows(k,t)[lv]; renderCards(); showCard(k,t);
+    toast(`${TITLES[k][t-1]} 升到 Lv ${lv+1}${row.big?'！':''}`);
+  };
+}
+
+// ---------- 武功 ----------
+function renderArtsTab(){
+  let h=`<div class="ctitle">武功</div><div class="chint">一階武學預設可學；二～五階要先取得該流派同階的俠客卡牌</div>`;
+  for(const k of SKEYS){
+    h+=`<div class="sec" style="color:${SCHOOLS[k].color}">${SF(k)}</div>`;
+    for(const a of ARTS.filter(a=>a.s===k)){
+      const ok=artUnlocked(a), tc=TIER_COL[a.t-1];
+      h+=`<div class="artr ${ok?'':'lk'}"><div class="sk" style="--c:${tc}">${a.n}</div><div><b style="color:${tc}">${a.n}</b>　<span class="s">${TIER_NAME[a.t-1]}階</span><br>${a.d(1)}（每星疊加，最高 ${MAXSTAR} 星）<br><span class="s">${a.t===1?'預設可學':ok?`✔ 已由【${TITLES[k][a.t-1]}】卡牌解鎖`:`🔒 需取得【${TITLES[k][a.t-1]}】卡牌`}</span></div></div>`;
+    }
+  }
+  h+=`<div class="sec">流派精通（同一流派局內學習累計）</div><div class="ib">${MILESTONES.map(m=>`★${m.n}：${m.d}`).join('<br>')}</div>`;
+  $('collBody').innerHTML=h;
+}
+
+// ---------- 裝備 ----------
+function eqTile(e,cls=''){
+  const c=SCHOOLS[e.s];
+  return `<div class="et ${cls}" style="--rc:${RAR[e.r].c}"><span class="nm">${e.n}</span><span class="sb" style="background:${c.color}">${c.name}</span><span class="lvb">Lv${e.lv}</span>${e.lock?'<span class="lkI">🔒</span>':''}</div>`;
 }
 function renderEquip(){
-  $('equipList').innerHTML = Object.keys(SLOT_NAME).map(slot=>{
-    const items=EQUIPS.filter(e=>e.slot===slot);
-    return `<div class="sec">${SLOT_NAME[slot]}</div><div class="grid3">`+items.map(e=>{
-      const lv=META.equips[e.id]||0, on=META.equipped[slot]===e.id, rr=RAR[e.r];
-      return `<div class="mc ${lv?'':'off'} ${on?'eq':''}" data-eq="${e.id}" style="border-color:${rr.c}">
-        ${on?'<span class="tag up">裝備中</span>':''}<span style="color:${rr.c}">${rr.n}</span><b>${e.n}</b>${lv?`Lv ${lv}<br>`:'未獲得<br>'}<span style="opacity:.75">${e.d(Math.max(1,lv))}</span></div>`;
-    }).join('')+'</div>';
-  }).join('');
-  document.querySelectorAll('[data-eq]').forEach(el=>el.onclick=()=>{
-    const e=EQ_BY_ID[el.dataset.eq]; if(!META.equips[e.id]) return;
-    META.equipped[e.slot] = META.equipped[e.slot]===e.id ? null : e.id; saveMeta(); renderEquip();
-  });
+  const ci=eqCapIdx(), lo=curLo();
+  const hint = ci<EQ_LVS.length-1 ? `到達第 ${EQ_REACH[ci+1]} 章後解鎖 ${EQ_LVS[ci+1]} 級裝備` : `已解鎖最高 ${EQ_LVS[ci]} 級裝備`;
+  let h=`<div class="eqtop"><div class="ctitle">上陣裝備</div><div class="chint">${hint}</div>
+    <div class="slots">${SLOTS.map(sl=>{ const e=eqByU(lo[sl]); return `<div class="slw">${e?`<div data-eu="${e.u}">${eqTile(e,'tall')}</div>`:`<div class="et empty tall"><span class="nm">${SLOT_NAME[sl]}</span></div>`}<div class="sln">${SLOT_NAME[sl]}</div></div>`; }).join('')}</div>
+    <div class="lorow"><span class="s">可存三套裝備方案</span><button class="mbtn" id="bLo">切換【${META.loI+1}/3】</button></div></div>
+    <div class="invbar"><b>裝備倉庫（${META.inv.length}/${EQ_CAP}）</b><span style="display:flex;gap:6px"><button class="mbtn" id="bSell">快速出售</button><button class="mbtn" id="bAuto">一鍵換裝</button></span></div>`;
+  const inv=META.inv.slice().sort((a,b)=>(isOn(b)-isOn(a)) || (b.r-a.r) || (eqScore(b)-eqScore(a)));
+  h += inv.length ? `<div class="igrid">${inv.map(e=>`<div data-eu="${e.u}">${eqTile(e, isOn(e)?'on':'')}</div>`).join('')}</div>`
+                  : `<div class="ib" style="text-align:center">倉庫是空的・到抽獎閣抽裝備吧</div>`;
+  h += `<div class="s" style="text-align:center;margin-top:12px;font-size:12px">碎銀 ${META.scrap}／10（出售裝備得碎銀，滿 10 自動換 1 COIN）</div>`;
+  $('collBody').innerHTML=h;
+  document.querySelectorAll('[data-eu]').forEach(el=>el.onclick=()=>showEquip(+el.dataset.eu));
+  $('bLo').onclick=()=>{ META.loI=(META.loI+1)%3; saveMeta(); calcEQB(); renderEquip(); toast(`切換到第 ${META.loI+1} 套`); };
+  $('bAuto').onclick=()=>{
+    for(const sl of SLOTS){ const best=META.inv.filter(e=>e.slot===sl).sort((a,b)=>eqScore(b)-eqScore(a))[0]; if(best) lo[sl]=best.u; }
+    saveMeta(); calcEQB(); renderEquip(); toast('已換上各部位評分最高的裝備');
+  };
+  $('bSell').onclick=()=>{
+    const list=META.inv.filter(e=>e.r<=1 && !e.lock && !inAnyLo(e));
+    if(!list.length){ toast('沒有可出售的凡品／良品（鎖定或穿戴中的不會賣）'); return; }
+    if(!confirm(`出售 ${list.length} 件未鎖定、未穿戴的凡品／良品？`)) return;
+    let c=0; list.forEach(e=>c+=sellEq(e)); saveMeta(); renderEquip(); toast(`已出售 ${list.length} 件${c?`，換得 ${c} COIN`:''}`);
+  };
+}
+function showEquip(u){
+  const e=eqByU(u); if(!e) return;
+  const r=RAR[e.r], c=SCHOOLS[e.s], on=isOn(e), canSell=!e.lock && !inAnyLo(e);
+  openPop(`<div class="pop"><div class="ph">裝備詳情<button class="px" data-close>✕</button></div>
+   <div class="eqh" style="--rc:${r.c}">${eqTile(e)}<div class="eqi"><b style="color:${r.c};font-size:17px">${e.n}</b>
+     <div>評分：${eqScore(e)}</div><div>流派：<span style="color:${c.color}">${c.full}</span>・${SLOT_NAME[e.slot]}</div><div>品質：<span style="color:${r.c}">${r.n}</span>・Lv${e.lv}</div></div>
+     <button class="lockb" id="bLock" title="鎖定後不會被出售">${e.lock?'🔒':'🔓'}</button></div>
+   <div class="pb"><div class="mainst">所有${c.full}俠客攻擊 +${mainVal(e)}%</div>
+     <div class="s" style="margin:8px 0 2px">附帶詞條（${e.af.length}）</div>
+     ${e.af.length ? e.af.map(a=>{ const f=afFull(a); return `<div class="afl ${f?'full':''}">${afDef(a.id).d(e.s,a.v,a.t)}${f?' (滿)':''}</div>`; }).join('') : '<div class="s">凡品沒有附帶詞條</div>'}
+   </div>
+   <div class="pfoot"><button class="btn alt" id="bWear">${on?'卸下':'穿上'}</button>${canSell?'<button class="btn" id="bSell1" style="background:linear-gradient(#e7a08f,#b5523e);box-shadow:0 3px 0 #6b2a1c">出售</button>':''}</div></div>`);
+  $('bLock').onclick=()=>{ e.lock=!e.lock; saveMeta(); renderEquip(); showEquip(u); };
+  $('bWear').onclick=()=>{ curLo()[e.slot] = on ? null : e.u; saveMeta(); calcEQB(); renderEquip(); closePop(); toast(on?'已卸下':`已穿上 ${e.n}`); };
+  const s1=$('bSell1'); if(s1) s1.onclick=()=>{ const c2=sellEq(e); saveMeta(); renderEquip(); closePop(); toast(`已出售，碎銀 +${SELL[e.r]}${c2?`，換得 ${c2} COIN`:''}`); };
 }
 
 // ===================== 抽獎閣 =====================
@@ -974,15 +1232,17 @@ function refreshGacha(){
 }
 function pullCard(){
   const tier=wRand(TIER_W)+1, school=randSchool(), key=school+tier, lv=META.cards[key]||0;
-  if(lv<MAXLV) META.cards[key]=lv+1;
-  const art = !lv && tier>1 ? ARTS.find(a=>a.s===school && a.t===tier) : null;
-  return {unlock: art&&art.n, name:TITLES[school][tier-1], sub:SCHOOLS[school].full, col:TIER_COL[tier-1], lv:Math.min(MAXLV,lv+1), isNew:!lv, maxed:lv>=MAXLV};
+  let unlock=null, note, tag, cls='';
+  if(!lv){ META.cards[key]=1; unlock = tier>1 ? ARTS.find(a=>a.s===school && a.t===tier).n : null; note='Lv 1'; tag='NEW'; }
+  else if(lv>=MAXLV){ addScrap(5); note='已滿級・碎銀+5'; tag='滿'; cls='mx'; }
+  else { META.copies[key]=(META.copies[key]||0)+1; note=`升級材料 ${META.copies[key]}/${cardCost(lv)}`; tag='+1'; cls='up'; }
+  return {unlock, name:TITLES[school][tier-1], sub:SCHOOLS[school].full, col:TIER_COL[tier-1], note, tag, cls};
 }
 function pullEquip(){
-  const r=wRand(RAR.map(x=>x.w)), pool=EQUIPS.filter(e=>e.r===r), e=pool[Math.floor(Math.random()*pool.length)], lv=META.equips[e.id]||0;
-  if(lv<MAXLV) META.equips[e.id]=lv+1;
-  if(!lv && !META.equipped[e.slot]) META.equipped[e.slot]=e.id; // 該欄位空著就自動穿上
-  return {name:e.n, sub:RAR[r].n, col:RAR[r].c, lv:Math.min(MAXLV,lv+1), isNew:!lv, maxed:lv>=MAXLV};
+  const e=makeEquip(); let note=`${SLOT_NAME[e.slot]}・Lv${e.lv}`;
+  if(META.inv.length>=EQ_CAP){ addScrap(SELL[e.r]); note='倉庫已滿・自動出售'; }
+  else { META.inv.push(e); if(!curLo()[e.slot]) curLo()[e.slot]=e.u; }
+  return {name:e.n, sub:`${RAR[e.r].n}・${SF(e.s)}`, col:RAR[e.r].c, note, tag:e.r>=3?RAR[e.r].n:'', cls:''};
 }
 document.querySelectorAll('[data-pull]').forEach(b=>b.onclick=()=>{
   const n=+b.dataset.n; if(META.coins<n) return;
@@ -990,8 +1250,8 @@ document.querySelectorAll('[data-pull]').forEach(b=>b.onclick=()=>{
   const res=[]; for(let i=0;i<n;i++) res.push(b.dataset.pull==='card'?pullCard():pullEquip());
   saveMeta();
   $('gachaRes').innerHTML = res.map(r=>`<div class="mc" style="border-color:${r.col}">
-    ${r.isNew?'<span class="tag">NEW</span>':r.maxed?'<span class="tag mx">已滿</span>':'<span class="tag up">升級</span>'}
-    <span style="color:${r.col};font-size:10px">${r.sub}</span><b>${r.name}</b>Lv ${r.lv}${r.unlock?`<br><span style="color:#ffd84a;font-size:10px">解鎖 ${r.unlock}</span>`:''}</div>`).join('');
+    ${r.tag?`<span class="tag ${r.cls}">${r.tag}</span>`:''}
+    <span style="color:${r.col};font-size:10px">${r.sub}</span><b style="color:${r.col}">${r.name}</b><span style="font-size:10px">${r.note}</span>${r.unlock?`<br><span style="color:#ffd84a;font-size:10px">解鎖 ${r.unlock}</span>`:''}</div>`).join('');
   refreshGacha();
 });
 
